@@ -183,7 +183,8 @@ window.addEventListener('pagehide',()=>NT.flush());document.addEventListener('vi
 
 /* podpięcie do istniejącej aplikacji (bez zmian w ich kodzie poza script.js) */
 {const b=topicRow;topicRow=function(t){const h=b(t),has=(S.notes||[]).some(x=>x.id==t.id);
- return h.replace('<button onclick="delT(',`<button onclick="NT.open('${t.id}')" title="Pełne notatki: tekst, zdjęcia, linki">📝 Notatki${has?' •':''}</button><button onclick="delT(`)}}
+ const nb=`<button onclick="NT.open('${t.id}')" title="Pełne notatki: tekst, zdjęcia, linki">📝 Notatki${has?' •':''}</button>`;
+ return h.includes('<!--nt-->')?h.replace('<!--nt-->',nb):h.replace('<button onclick="delT(',nb+'<button onclick="delT(')}}
 {const b=topicV;topicV=function(){if(NT.mode)return NT.view();const h=b(),t=findT(ct);
  return t&&OPR[t.q]?h+`<div class="card"><button onclick="NT.open('${t.id}')">📝 Notatki do tego tematu${(S.notes||[]).some(x=>x.id==t.id)?' •':''}</button></div>`:h}}
 {const b=openTop;openTop=function(id){NT.mode=false;b(id)}}
