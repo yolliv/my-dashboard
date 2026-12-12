@@ -363,18 +363,19 @@ function trashV(){
   <div class="f"><button class="pr" onclick="restoreTrash('${x.tid}')">Przywróć</button><button onclick="purgeTrash('${x.tid}')">Usuń trwale</button></div></div>`;
  }).join('')}</div>`;
 }
+const LOCKED=s=>['bio'].includes(s);   // przedmioty ze stałą, niezmienną podstawą programową (patrz naprawa.js)
 const findT=id=>{for(const k in S.syl)for(const d of S.syl[k])for(const t of d.t)if(t.id==id)return t};
 function openS(id){sub=id;tab='subj';render()}
 function curW(){ensure();const l=SUBJ.map(x=>{const t=findT((S.cur[x[0]]||{}).t);return t?`<div class="row" style="cursor:pointer" onclick="openS('${x[0]}')"><span>${x[1]}</span><b>${esc(t.n)}</b></div>`:''}).join('');return`<div class="card" style="margin-top:12px"><h3>Aktualnie się uczę</h3>${l||'<div class="mu">Wybierz temat na stronie przedmiotu (karta przedmiotu na dashboardzie).</div>'}</div>`}
 function touch(t){t.d=today();if(t.st==0)t.st=1}
 function setT(id,k,v){const t=findT(id);t[k]=v;if(k=='st'){t.d=today();if(v==4){if(!t.u)t.u=today()}else delete t.u}save();render()}
-function delT(id){const t=findT(id);if(!t)return;const hasN=(S.notes||[]).some(x=>x.id==id&&x.h);
+function delT(id){const t=findT(id);if(!t)return;if(LOCKED(sub)){toast('Ta lista jest stała — nie można usuwać tematów');return}const hasN=(S.notes||[]).some(x=>x.id==id&&x.h);
  if(!confirm('Usunąć temat „'+t.n+'”?'+(hasN?' Zostanie usunięta także Twoja notatka do tego tematu.':'')+'\n\nTej operacji nie można cofnąć.'))return;
  S.syl[sub].forEach(d=>d.t=d.t.filter(t=>t.id!=id));save();render();
  if((sub=='bio'||sub=='fiz')&&sylGaps(sub).gap)toast('Usunięto temat „'+t.n+'” — niespójność z podstawą programową (możesz przywrócić poniżej)',4000)}
-function addTopic(did){const v=$('#nt'+did).value.trim();if(!v)return;S.syl[sub].find(d=>d.id==did).t.push({id:'t'+Date.now(),n:v,st:0,d:'',note:'',pr:'normalny',hard:false});save();render()}
-function addDz(){const v=$('#nd').value.trim();if(!v)return;S.syl[sub].push({id:'d'+Date.now(),n:v,t:[]});save();render()}
-function delDz(id){const list=S.syl[sub]||[],d=list.find(x=>x.id==id);if(!d)return;const nn=d.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&n.h)).length;
+function addTopic(did){if(LOCKED(sub)){toast('Ta lista jest stała');return}const v=$('#nt'+did).value.trim();if(!v)return;S.syl[sub].find(d=>d.id==did).t.push({id:'t'+Date.now(),n:v,st:0,d:'',note:'',pr:'normalny',hard:false});save();render()}
+function addDz(){if(LOCKED(sub)){toast('Ta lista jest stała');return}const v=$('#nd').value.trim();if(!v)return;S.syl[sub].push({id:'d'+Date.now(),n:v,t:[]});save();render()}
+function delDz(id){if(LOCKED(sub)){toast('Ta lista jest stała — nie można usuwać działów');return}const list=S.syl[sub]||[],d=list.find(x=>x.id==id);if(!d)return;const nn=d.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&n.h)).length;
  if(!confirm('Usunąć dział „'+d.n+'” ('+d.t.length+' tematów'+(nn?', '+nn+' notatek':'')+')?\n\nDział trafi do usuniętych — będziesz mógł go przywrócić.'))return;
  S.trash=S.trash||[];S.trash.unshift({tid:'tr'+Date.now(),subj:sub,at:today(),sec:JSON.parse(JSON.stringify(d))});
  S.syl[sub]=list.filter(x=>x.id!=id);save();render();
@@ -383,16 +384,16 @@ function setCur(k,v){S.cur[sub]=S.cur[sub]||{};S.cur[sub][k]=v;if(k=='t'&&v){con
 function saveTop(){const c=S.cur[sub]||{},m=pdur($('#sm').value);if(!c.t||!m||m<=0){toast('Wybierz temat i podaj czas, np. 45 min');return}
  const n=new Date();S.sessions.push({id:'m'+Date.now(),src:'manual',n:'',s:ymd(n)+'T'+pad(n.getHours())+':'+pad(n.getMinutes()),m,subj:sub,k:'study',t:NAME[sub],top:c.t});touch(findT(c.t));save();render();toast('Sesja zapisana — wlicza się do celu tygodniowego')}
 function topicRow(t){const id=t.id,tm=S.sessions.filter(s=>s.top==id).reduce((a,s)=>a+s.m,0);
- return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="f">${t.hard?'★ ':''}<input type="text" style="flex:1;min-width:140px;font-weight:600" value="${esc(t.n)}" onchange="setT('${id}','n',this.value)"><select onchange="setT('${id}','st',+this.value)">${MS.map((m,i)=>`<option value="${i}" ${i==t.st?'selected':''}>${m}</option>`).join('')}</select></div>
+ return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="f">${t.hard?'★ ':''}${LOCKED(sub)?`<b style="flex:1;min-width:140px">${esc(t.n)}</b>`:`<input type="text" style="flex:1;min-width:140px;font-weight:600" value="${esc(t.n)}" onchange="setT('${id}','n',this.value)">`}<select onchange="setT('${id}','st',+this.value)">${MS.map((m,i)=>`<option value="${i}" ${i==t.st?'selected':''}>${m}</option>`).join('')}</select></div>
  <div class="f mu" style="margin-top:6px"><label>Ostatnia nauka<input type="date" value="${t.d}" onchange="setT('${id}','d',this.value)"></label><label>Priorytet<select onchange="setT('${id}','pr',this.value)">${['niski','normalny','wysoki'].map(p=>`<option ${p==t.pr?'selected':''}>${p}</option>`).join('')}</select></label>
- <label style="flex-direction:row;align-items:center"><input type="checkbox" ${t.hard?'checked':''} onchange="setT('${id}','hard',this.checked)">&nbsp;trudne</label><span>Czas: ${fmt(tm)}</span>${OPR[t.q]?`<button class="pr" onclick="openTop('${id}')">Opracowanie i test</button>`:''}<button onclick="delT('${id}')">Usuń</button></div>
+ <label style="flex-direction:row;align-items:center"><input type="checkbox" ${t.hard?'checked':''} onchange="setT('${id}','hard',this.checked)">&nbsp;trudne</label><span>Czas: ${fmt(tm)}</span>${OPR[t.q]?`<button class="pr" onclick="openTop('${id}')">Opracowanie i test</button>`:''}${LOCKED(sub)?'':`<button onclick="delT('${id}')">Usuń</button>`}</div>
  ${zRef2(t)}</div>`}
 function subjV(){ensure();const ws=wsOf(today()),st=wk(ws),g=goals(ws)[sub],d=st.by[sub]||0,p=g?Math.round(d/g*100):0,all=S.syl[sub].flatMap(x=>x.t),mp=prog(all),c=S.cur[sub]||{},cur=findT(c.t),
  ex=S.exams.filter(e=>e.subj==sub&&e.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0],dz=cur&&S.syl[sub].find(x=>x.t.includes(cur));
  const chips=SUBJ.map(x=>`<button class="${x[0]==sub?'on':''}" onclick="sub='${x[0]}';render()">${x[1]}</button>`).join(' ');
  const sel=`<select onchange="setCur('t',this.value)" style="max-width:100%"><option value="">— wybierz temat —</option>${S.syl[sub].map(x=>`<optgroup label="${esc(x.n)}">${x.t.map(t=>`<option value="${t.id}" ${t.id==c.t?'selected':''}>${esc(t.n)}</option>`).join('')}</optgroup>`).join('')}</select>`;
  const tree=S.syl[sub].map(x=>{const pr=prog(x.t),op=xp[x.id];return`<div class="card"><div class="row" style="cursor:pointer" onclick="xp['${x.id}']=!xp['${x.id}'];render()"><b>${op?'▾':'▸'} ${esc(x.n)}</b><span class="mu">${pr}% · ${x.t.length} tem.</span></div><div class="bar"><i style="width:${pr}%"></i></div>
- ${op?x.t.filter(fl).map(topicRow).join('')+`<div class="f" style="margin-top:8px"><input type="text" id="nt${x.id}" placeholder="Własny temat"><button onclick="addTopic('${x.id}')">Dodaj temat</button><button onclick="delDz('${x.id}')">Usuń dział</button></div>`:''}</div>`}).join('');
+ ${op?x.t.filter(fl).map(topicRow).join('')+(LOCKED(sub)?'':`<div class="f" style="margin-top:8px"><input type="text" id="nt${x.id}" placeholder="Własny temat"><button onclick="addTopic('${x.id}')">Dodaj temat</button><button onclick="delDz('${x.id}')">Usuń dział</button></div>`):''}</div>`}).join('');
  const sg=sylGaps(sub);
  return`<div class="f" style="margin-bottom:12px">${chips}</div><div class="f" style="margin-bottom:12px"><span class="mu">Filtr:</span>${[['all','Wszystkie'],['0','Nie zaczęte'],['1','W trakcie'],['4','Umiem']].map(([k,n])=>`<button class="${sf==k?'on':''}" onclick="sf='${k}';render()">${n}</button>`).join(' ')}</div>
  <div class="card"><div class="row"><b>${NAME[sub]}</b><span class="big">${mp}%</span></div><div class="mu">ogólne opanowanie materiału (wg statusów tematów)</div><div class="bar"><i style="width:${mp}%"></i></div>
@@ -400,7 +401,7 @@ function subjV(){ensure();const ws=wsOf(today()),st=wk(ws),g=goals(ws)[sub],d=st
  ${sg.gap?`<div style="margin-top:6px;color:var(--wn);font-size:13px">⚠ ${sub=='bio'||sub=='fiz'?`Niespójność z podstawą programową (${sg.ok}/${sg.tot} wymagań)`:'Brakuje działów z domyślnego zakresu'} — <a href="#covbox" style="color:inherit;text-decoration:underline" onclick="event.preventDefault();document.getElementById('covbox').scrollIntoView({behavior:'smooth'})">zobacz i przywróć</a></div>`:''}</div>
  <div class="card"><h3>Aktualnie się uczę</h3><div class="f"><label>Temat${sel}</label><label>Cel nauki<input type="text" value="${esc(c.g||'')}" onchange="setCur('g',this.value)"></label><label>Notatki<input type="text" value="${esc(c.n||'')}" onchange="setCur('n',this.value)"></label></div>
  <div class="f" style="margin-top:10px"><label>Zapisz sesję do tematu<input type="text" id="sm" size="10" placeholder="45 min"></label><button class="pr" onclick="saveTop()">Zapisz sesję</button><button onclick="setCur('t','')">Zakończ temat</button></div></div>
- <h3 style="margin:16px 0 8px">Zakres materiału</h3>${covV2()}${tree}<div class="f"><input type="text" id="nd" placeholder="Nowy dział"><button onclick="addDz()">Dodaj dział</button></div>${trashV()}`}
+ <h3 style="margin:16px 0 8px">Zakres materiału</h3>${covV2()}${tree}${LOCKED(sub)?'<div class="mu" style="margin-top:8px">🔒 Lista działów i tematów jest stała (pełna podstawa programowa z całego liceum). Zmieniasz tylko postęp, notatki i priorytety.</div>':`<div class="f"><input type="text" id="nd" placeholder="Nowy dział"><button onclick="addDz()">Dodaj dział</button></div>`}${trashV()}`}
 const OPR={'III.3:1-5':{
  intro:['Enzymy to biokatalizatory: przyspieszają reakcje, obniżając energię aktywacji, a same nie zużywają się w reakcji. Większość to białka, ale istnieją też rybozymy, czyli cząsteczki RNA o właściwościach katalitycznych.','Enzymy wyznaczają tempo metabolizmu, więc temat łączy się z białkami (I.2), szlakami metabolicznymi (III.1), fotosyntezą i oddychaniem (III.4–5) oraz biotechnologią (enzymy restrykcyjne, polimerazy, ligazy: XV.3).','Zanim zaczniesz: struktury białek, pojęcia substratu i produktu, energia aktywacji.'],
  cele:['opisujesz budowę enzymu (centrum aktywne, apoenzym, kofaktor)','wyjaśniasz swoistość substratową i katalizę (indukcyjne dopasowanie)','wymieniasz sposoby regulacji: aktywacja, inhibicja, sprzężenie zwrotne ujemne','przewidujesz wpływ temperatury, pH i stężenia substratu na szybkość reakcji','planujesz doświadczenie z próbą kontrolną i badawczą (katalaza; proteinaza tylko w zakresie rozszerzonym, wg ZPE)'],

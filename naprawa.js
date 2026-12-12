@@ -58,9 +58,50 @@ const NAPR={
  undo(){const b=(S.bak||{})['rep-'+sub];if(!b)return;
   if(!confirm('Cofnąć ostatnią naprawę listy tematów ('+NAME[sub]+') z '+new Date(b.at).toLocaleString('pl-PL')+'?\n\nLista wróci do stanu sprzed naprawy. Zmiany w statusach wprowadzone od tamtej pory dla tej listy zostaną utracone.'))return;
   S.syl[sub]=JSON.parse(JSON.stringify(b.syl));delete S.bak['rep-'+sub];save();render();toast('Przywrócono listę sprzed naprawy')},
- panel(){if(!this.canon(sub))return'';const P=this.plan(sub),bad=P&&(P.add.length||P.fix.length),b=(S.bak||{})['rep-'+sub];
+ panel(){if(!this.canon(sub)||LOCKED(sub))return'';const P=this.plan(sub),bad=P&&(P.add.length||P.fix.length),b=(S.bak||{})['rep-'+sub];
   return`<div class="card" style="margin-top:14px"><h3>Naprawa listy tematów</h3>
    <div class="mu">Porównuje Twoją listę z wzorcową: działy, tematy, „co musisz umieć” i odnośniki do źródeł. Najpierw pokaże, co znalazł; niczego nie usuwa i nie rusza statusów ani notatek.</div>
    <div style="margin:8px 0">${bad?`<b style="color:var(--wn)">Wykryto braki: ${P.add.length} tematów do dodania, ${P.fix.length} do uzupełnienia</b>`:'<span class="mu">Lista wygląda kompletnie ✓</span>'}</div>
    <div class="f"><button class="${bad?'pr':''}" onclick="NAPR.run()">Sprawdź i przywróć braki</button>${b?`<button onclick="NAPR.undo()">Cofnij ostatnią naprawę</button>`:''}</div></div>`}};
 {const b=subjV;subjV=function(){return b()+NAPR.panel()}}
+
+/* ===== STAŁA PODSTAWA: biologia i fizyka =====
+   Lista działów i tematów jest zawsze identyczna ze wzorcem (cała podstawa programowa liceum).
+   Zapisywany jest tylko postęp: status, data, notatka, priorytet, „trudne”, data opanowania.
+   Własne działy/tematy nie są kasowane — trafiają do S.bak['wlasne-<przedmiot>']; pełna kopia listy sprzed
+   ujednolicenia jest w S.bak['przed-<przedmiot>']. */
+const PROG=['st','d','note','pr','hard','u'];
+NAPR.sig=l=>JSON.stringify((l||[]).map(d=>[d.id,d.n,d.t.map(t=>[t.id,t.n,t.q,t.z])]));
+NAPR.inSync=subj=>{const cn=NAPR.canon(subj);return !cn||NAPR.sig(cn)===NAPR.sig(S.syl[subj])};
+NAPR.lock=function(subj){
+ const cn=this.canon(subj);if(!cn)return false;
+ const deep=x=>JSON.parse(JSON.stringify(x)),cur=S.syl[subj]||[],all=[];
+ cur.forEach(sec=>sec.t.forEach(t=>all.push({t,sec})));
+ const byId=new Map(),byName=new Map();
+ all.forEach(x=>{if(!byId.has(x.t.id))byId.set(x.t.id,x.t);const k=this.norm(x.t.n);if(!byName.has(k))byName.set(k,x.t)});
+ const leg=new Map(),lr=(typeof legacyRaw=='function'&&legacyRaw())||null;
+ if(lr&&lr.syl&&lr.syl[subj])lr.syl[subj].forEach(sc=>(sc.t||[]).forEach(t=>leg.set(t.id,t)));
+ const used=new Set(),out=[];
+ for(const cs of cn){
+  const sec={id:cs.id,n:cs.n,t:[]};
+  for(const ct of cs.t){
+   const t=deep(ct);let src=byId.get(ct.id);
+   if(!src||used.has(src))src=byName.get(this.norm(ct.n));
+   if(!src||used.has(src))src=leg.get(ct.id);
+   if(src){used.add(src);PROG.forEach(k=>{if(src[k]!==undefined)t[k]=deep(src[k])})}
+   sec.t.push(t)}
+  out.push(sec)}
+ const extra=[];
+ cur.forEach(sec=>{const t=sec.t.filter(x=>!used.has(x));
+  if(t.length){const known=out.find(o=>o.id==sec.id||this.norm(o.n)==this.norm(sec.n));extra.push({sec:known?known.n:sec.n,n:sec.n,t:deep(t)})}});
+ out.forEach((s,i)=>{s._p=i;s.t.forEach((t,j)=>{t._p=j})});
+ S.bak=S.bak||{};
+ S.bak['przed-'+subj]={at:new Date().toISOString(),syl:deep(cur)};
+ if(extra.length)S.bak['wlasne-'+subj]={at:new Date().toISOString(),items:extra};
+ S.syl[subj]=out;return true};
+NAPR.enforce=function(){
+ if(this._busy||typeof S=='undefined'||!S||!S.syl)return;this._busy=true;
+ try{let ch=[];['bio'].forEach(k=>{if(!this.inSync(k)&&this.lock(k))ch.push(k)});
+  if(ch.length){save();toast('Przywrócono stałą listę tematów ('+ch.map(k=>NAME[k]).join(', ')+'). Twój postęp i notatki zostały zachowane.',5000)}}
+ catch(e){console.error('NAPR.enforce',e)}finally{this._busy=false}};
+{const r=render;render=function(){NAPR.enforce();return r.apply(this,arguments)}}
