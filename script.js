@@ -256,9 +256,10 @@ const CB=[['I.1',3,'Składniki nieorganiczne'],['I.2',4,'Składniki organiczne']
 function bioSyl(){const m={},o=[];BIO.split('\n').forEach((l,i)=>{const[d,n,q,z]=l.split('|');if(!m[d]){m[d]={id:'b'+o.length,n:d,t:[]};o.push(m[d])}m[d].t.push({id:'bf'+i,n,st:0,d:'',note:'',pr:'normalny',hard:false,q,z:z.split(';')})});return o}
 const lt=(g,i)=>/^XI\.2\.\d$/.test(g)?String.fromCharCode(96+i):i;
 const qAll=q=>q.split('+').flatMap(qSet);
-function zRef2(t){if(sub=='fiz')return zRef(t);if(!t.q)return'';const r=t.q.split('+').map(p=>{const[g,l]=p.split(':');return g+' pkt '+l.split(',').map(x=>x.split('-').map(n=>lt(g,+n)).join('–')).join(', ')}).join('; ');
+function zRef2(t){if(sub=='fiz')return zRef(t);if(!t.q)return'';
+ if(sub!='bio'&&typeof PODST!='undefined'&&PODST[sub])return`<ul class="mu" style="margin:6px 0 4px;padding-left:18px">${(t.z||[]).map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="mu" style="font-size:12px">Źródło: podstawa programowa dla liceum, ${PODST[sub].n.toLowerCase()} (${PODST[sub].lvl}), wym. szczegółowe ${esc(t.q)}</div>`;const r=t.q.split('+').map(p=>{const[g,l]=p.split(':');return g+' pkt '+l.split(',').map(x=>x.split('-').map(n=>lt(g,+n)).join('–')).join(', ')}).join('; ');
  return`<ul class="mu" style="margin:6px 0 4px;padding-left:18px">${(t.z||[]).map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="mu" style="font-size:12px">Źródło: Dz.U. 2024 poz. 1019, zał. 1, biologia (zakres rozszerzony), wym. ${r}</div>`}
-const baseSyl=s=>s=='bio'?bioSyl():s=='fiz'?phSyl():seedSyl()[s]||[];
+const baseSyl=s=>s=='bio'?bioSyl():s=='fiz'?phSyl():(typeof extraSyl=='function'&&extraSyl(s))||seedSyl()[s]||[];
 const reqsOf=(s,q)=>!q?[]:s=='bio'?qAll(q):s=='fiz'?qSet(q):[];
 function sylGaps(s){
  const cur=S.syl[s]||[],base=baseSyl(s),have=new Set(),topIds=new Set();
@@ -363,7 +364,7 @@ function trashV(){
   <div class="f"><button class="pr" onclick="restoreTrash('${x.tid}')">Przywróć</button><button onclick="purgeTrash('${x.tid}')">Usuń trwale</button></div></div>`;
  }).join('')}</div>`;
 }
-const LOCKED=s=>['bio'].includes(s);   // przedmioty ze stałą, niezmienną podstawą programową (patrz naprawa.js)
+const LOCKED=s=>['bio','mat','pol','ang','che'].includes(s);   // przedmioty ze stałą, niezmienną podstawą programową (patrz naprawa.js)
 const findT=id=>{for(const k in S.syl)for(const d of S.syl[k])for(const t of d.t)if(t.id==id)return t};
 function openS(id){sub=id;tab='subj';render()}
 function curW(){ensure();const l=SUBJ.map(x=>{const t=findT((S.cur[x[0]]||{}).t);return t?`<div class="row" style="cursor:pointer" onclick="openS('${x[0]}')"><span>${x[1]}</span><b>${esc(t.n)}</b></div>`:''}).join('');return`<div class="card" style="margin-top:12px"><h3>Aktualnie się uczę</h3>${l||'<div class="mu">Wybierz temat na stronie przedmiotu (karta przedmiotu na dashboardzie).</div>'}</div>`}

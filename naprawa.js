@@ -7,7 +7,7 @@
 const NAPR={
  USER:['id','n','st','d','note','pr','hard','u','_p'],   // pola użytkownika / tożsamości — nigdy nie nadpisywane
  norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g,' ').trim()},
- canon(subj){try{if(subj=='bio'&&typeof bioSyl=='function')return bioSyl();if(subj=='fiz'&&typeof phSyl=='function')return phSyl();
+ canon(subj){try{if(typeof extraSyl=='function'){const x=extraSyl(subj);if(x)return x}if(subj=='bio'&&typeof bioSyl=='function')return bioSyl();if(subj=='fiz'&&typeof phSyl=='function')return phSyl();
   }catch(e){}return null},   // tylko biologia i fizyka (mają „co musisz umieć” i odnośniki); pozostałe przedmioty obsługuje przywracanie z podstawy w script.js
  same(a,b){return JSON.stringify(a)===JSON.stringify(b)},
  empty(v){return v==null||v===''||(Array.isArray(v)&&!v.length)},
@@ -101,7 +101,7 @@ NAPR.lock=function(subj){
  S.syl[subj]=out;return true};
 NAPR.enforce=function(){
  if(this._busy||typeof S=='undefined'||!S||!S.syl)return;this._busy=true;
- try{let ch=[];['bio'].forEach(k=>{if(!this.inSync(k)&&this.lock(k))ch.push(k)});
+ try{let ch=[];['bio','mat','pol','ang','che'].forEach(k=>{if(!this.inSync(k)&&this.lock(k))ch.push(k)});
   if(ch.length){save();toast('Przywrócono stałą listę tematów ('+ch.map(k=>NAME[k]).join(', ')+'). Twój postęp i notatki zostały zachowane.',5000)}}
  catch(e){console.error('NAPR.enforce',e)}finally{this._busy=false}};
 {const r=render;render=function(){NAPR.enforce();return r.apply(this,arguments)}}
