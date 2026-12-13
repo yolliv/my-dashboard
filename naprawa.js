@@ -70,7 +70,7 @@ const NAPR={
    Zapisywany jest tylko postęp: status, data, notatka, priorytet, „trudne”, data opanowania.
    Własne działy/tematy nie są kasowane — trafiają do S.bak['wlasne-<przedmiot>']; pełna kopia listy sprzed
    ujednolicenia jest w S.bak['przed-<przedmiot>']. */
-const PROG=['st','d','note','pr','hard','u'];
+const PROG=['st','d','note','pr','hard','u','lc','lp','wk'];
 NAPR.sig=l=>JSON.stringify((l||[]).map(d=>[d.id,d.n,d.t.map(t=>[t.id,t.n,t.q,t.z])]));
 NAPR.inSync=subj=>{const cn=NAPR.canon(subj);return !cn||NAPR.sig(cn)===NAPR.sig(S.syl[subj])};
 NAPR.lock=function(subj){
