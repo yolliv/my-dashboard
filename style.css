@@ -147,3 +147,8 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .compact{padding:12px}.compact .gev{font-size:11px}
 @media(max-width:1000px){.hmain{grid-template-columns:1fr}.hday{order:-1}}
 .dh1{margin-bottom:12px}
+
+.hstrip{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.ringcard{display:flex;align-items:center;justify-content:center;max-width:150px;justify-self:end;width:100%}@media(max-width:760px){.ringcard{max-width:none;justify-self:stretch}}
+@media(min-width:1001px){.hstrip{grid-template-columns:repeat(4,minmax(0,1fr)) 130px}}
+@media(max-width:1000px){.hstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.ringcard{justify-self:stretch;max-width:none}}
+.hs .finbig{font-size:20px;white-space:nowrap}
