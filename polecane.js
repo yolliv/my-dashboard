@@ -18,7 +18,7 @@ function recList(subj){
  (RC.l=RC.l||{})[subj]=out;return out}
 /* które nieprzypisane bloki nauki dostają jaki polecany temat (po kolei, według daty i godziny) */
 function recWeek(ws){
- const all=evs(ws,addD(ws,6)).filter(e=>e.kind=='study'&&e.subj!='lek'&&S.syl[e.subj]),used=new Set(all.filter(e=>e.top).map(e=>e.top)),L={},p={},map=new Map();
+ const all=evs(ws,addD(ws,6)).filter(e=>e.kind=='study'&&e.subj!='lek'&&S.syl[e.subj]&&!isLate(e)),used=new Set(all.filter(e=>e.top).map(e=>e.top)),L={},p={},map=new Map();
  all.forEach(e=>{if(e.top||doneMin(e.key))return;const l=L[e.subj]||(L[e.subj]=recList(e.subj).filter(r=>!used.has(r.t.id))),i=p[e.subj]||0;if(l[i]){map.set(e.key,l[i]);p[e.subj]=i+1}});
  return map}
 function recFor(e){if(!e||e.kind!='study'||e.top||e.subj=='lek')return null;const ws=wsOf(e.d);return((RC.w=RC.w||{})[ws]||(RC.w[ws]=recWeek(ws))).get(e.key)||null}
@@ -31,7 +31,7 @@ function recPlan(subj,id){const ws=addD(wsOf(today()),pw*7);newEv(pw==0?(pdy||to
 function recCounts(subj){const c=[0,0,0,0,0];(S.syl[subj]||[]).forEach(s=>s.t.forEach(t=>c[t.st||0]++));return c}
 function recCard(ws){
  if(pw<0)return'';
- const g=goals(ws),ev=evs(ws,addD(ws,6)),rows=[];
+ const g=goals(ws),ev=evs(ws,addD(ws,6)).filter(e=>!isLate(e)),rows=[];
  SUBJ.forEach(([id,name])=>{if(id=='lek'||!(S.syl[id]||[]).length)return;
   const blocks=ev.filter(e=>e.kind=='study'&&e.subj==id),G=g[id]||0;if(!G&&!blocks.length)return;
   const planned=new Set(blocks.map(e=>e.top).filter(Boolean)),L=recList(id).filter(r=>!planned.has(r.t.id)),

@@ -24,6 +24,9 @@ const lfDoneMap=d=>LF.ref('done',mOf(d),{});
 const lfIsDone=e=>!!LF.get('done',mOf(e.d),{})[e.key];
 function lfToggle(key,d){const m=lfDoneMap(d);if(m[key])delete m[key];else m[key]=1;save();render()}
 const evDone=e=>e.cal=='study'?doneMin(e.key)>0:lfIsDone(e);
+/* zaległe: czas bloku minął, a nie został wykonany — nie liczy się do planu tygodnia */
+const isLate=e=>e.kind!='tutor'&&!evDone(e)&&(e.d<today()||(e.d==today()&&t2m(e.t)+e.m<=nowM()));
+function lateList(){const t=today();return evs(addD(t,-21),t,'*').filter(isLate)}
 
 /* ---- modal własny (nie koliduje z render()) ---- */
 function lfModal(h){let m=document.getElementById('lfm');if(!m){m=document.createElement('div');m.id='lfm';document.body.appendChild(m)}
@@ -34,14 +37,14 @@ const gv=id=>{const e=document.getElementById(id);return e?e.value:''};
 
 /* ---- edytor zdarzeń (Ja / Pies) ---- */
 let led=null;
-function lfOpen(cal,d,t){led={cal,key:null,d,t:t||'18:00',m:60,kind:Object.keys(TYPES[cal])[0],n:'',nt:'',rep:false,dows:[dowOf(d)],to:'',scope:'one'};if(typeof clLoad=='function')clLoad(led,null);lfEdRender()}
+function lfOpen(cal,d,t){led={cal,key:null,d,t:t||'18:00',m:60,kind:Object.keys(TYPES[cal])[0],n:'',nt:'',rep:false,dows:[dowOf(d)],to:'',scope:'one',done:false,d0:null};if(typeof clLoad=='function')clLoad(led,null);lfEdRender()}
 function lfEdit(key,d){const e=evs(d,d,'*').find(x=>x.key==key);if(!e)return;
  const src=e.src=='blk'?PL().find(b=>b.id==e.id):SER().find(s=>s.id==e.id),ser=e.sid?SER().find(s=>s.id==e.sid):null;
- led={cal:e.cal,key,src:e.src,id:e.id,sid:e.sid,od:e.od,d:e.d,t:e.t,m:e.m,kind:e.kind,n:e.n,nt:(src&&src.nt)||'',rep:false,dows:ser?[...ser.dows]:[],to:'',scope:'one'};if(typeof clLoad=='function')clLoad(led,key);lfEdRender()}
+ led={cal:e.cal,key,src:e.src,id:e.id,sid:e.sid,od:e.od,d:e.d,t:e.t,m:e.m,kind:e.kind,n:e.n,nt:(src&&src.nt)||'',rep:false,dows:ser?[...ser.dows]:[],to:'',scope:'one',done:lfIsDone(e),d0:e.d};if(typeof clLoad=='function')clLoad(led,key);lfEdRender()}
 function lfRead(){if(!led)return;const g=id=>document.getElementById(id);if(!g('le_d'))return;
  led.kind=gv('le_k');led.n=gv('le_n');led.d=gv('le_d')||led.d;led.t=gv('le_t')||led.t;led.m=Math.max(5,parseInt(gv('le_m'))||60);led.nt=gv('le_nt');
  if(g('le_rep'))led.rep=g('le_rep').checked;led.dows=[...document.querySelectorAll('#lfm .dw.on')].map(b=>+b.dataset.d);led.to=gv('le_to');
- const sc=document.querySelector('#lfm input[name=le_sc]:checked');if(sc)led.scope=sc.value;if(typeof clReadEd=='function')clReadEd()}
+ const sc=document.querySelector('#lfm input[name=le_sc]:checked');if(sc)led.scope=sc.value;if(g('le_dn'))led.done=g('le_dn').checked;if(typeof clReadEd=='function')clReadEd()}
 function lfEdRender(){const l=led,T=TYPES[l.cal],isSer=!!l.sid,all=l.scope=='all'&&isSer;
  lfModal(`<div class="mh" style="--sc:${CAL[l.cal].c}"><h3 style="margin:0">${l.key?'Edytuj':'Nowe'} · ${CAL[l.cal].n}</h3></div>
  <div class="f" style="flex-direction:column;align-items:stretch;gap:10px">
@@ -51,6 +54,7 @@ function lfEdRender(){const l=led,T=TYPES[l.cal],isSer=!!l.sid,all=l.scope=='all
  <div class="f"><label>Data<input type="date" id="le_d" value="${l.d}" ${all?'disabled':''}></label><label>Godzina<input type="time" id="le_t" value="${l.t}"></label><label>Czas (min)<input type="text" id="le_m" size="5" value="${l.m}"></label></div>
  <label>Notatka<textarea id="le_nt" rows="3">${esc(l.nt)}</textarea></label>
  ${typeof clShow=='function'&&clShow()?clEdHtml():''}
+ <label class="chk"><input type="checkbox" id="le_dn" ${l.done?'checked':''}> Zrobione</label>
  ${!l.key?`<label class="chk"><input type="checkbox" id="le_rep" ${l.rep?'checked':''} onchange="lfRead();lfEdRender()"> Powtarzaj co tydzień</label>
  ${l.rep?`<div class="chips">${WD.map((w,i)=>`<button class="dw ${l.dows.includes(i)?'on':''}" data-d="${i}" onclick="this.classList.toggle('on')">${w}</button>`).join('')}</div><label>Do (opcjonalnie)<input type="date" id="le_to" value="${l.to}"></label>`:''}`:''}
  </div><div class="f" style="margin-top:14px">${l.key?`<button onclick="lfDel()">Usuń</button>`:''}<span class="sp"></span><button class="pr" onclick="lfSave()">Zapisz</button></div>`)}
@@ -61,6 +65,7 @@ function lfSave(){lfRead();const l=led;if(!l.d||!l.t){toast('Podaj datę i godzi
  else if(l.scope=='all'){const s=SER().find(x=>x.id==l.sid);if(s)Object.assign(s,o);kid=null}
  else if(l.src=='blk')Object.assign(PL().find(b=>b.id==l.id),o,{d:l.d});
  else{kid='b'+uid();PL().push({id:kid,sid:l.sid,od:l.od,...o,d:l.d})}
+ if(kid){if(l.key&&l.d0){const m0=LF.get('done',mOf(l.d0),{});delete m0[l.key]}if(l.done)lfDoneMap(l.d)[kid]=1;else delete lfDoneMap(l.d)[kid]}
  if(typeof clAfterSave=='function')clAfterSave(l,kid);
  lfClose();save();render()}
 function lfDel(){lfRead();const l=led;if(!l||!l.key)return;
@@ -122,13 +127,13 @@ function lifeGrid(ws,cals,o={}){const HH=o.hh||window.HHD,days=[...Array(7)].map
    return`<div class="gev" draggable="true" ondragstart="lgDrag(event,'${ev.cal}','${ev.key}','${ev.d}')" style="--sc:${col};top:${(s-a*60)/60*HH}px;height:${Math.max((e-s)/60*HH-2,20)}px;left:calc(${c/n*100}% + 1px);width:calc(${100/n}% - 3px);padding-right:22px;${dn?'opacity:.6;':''}cursor:pointer" onclick="event.stopPropagation();lfEvOpen(LFEV['${ev.cal}|${ev.key}|${ev.d}'])"><b>${ev.t}</b> ${esc(label(ev))}<span onclick="event.stopPropagation();${ev.cal=='study'?`markDone('${ev.key}','${ev.d}')`:`lfToggle('${ev.key}','${ev.d}')`}" title="Zaznacz jako zrobione" style="pointer-events:auto;position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid ${col};${dn?`background:${col};color:#fff;`:''}font-size:11px;line-height:14px;text-align:center;cursor:pointer">${dn?'✓':''}</span>${rzH(ev.cal,ev.key,ev.d,HH)}</div>`}).join('');
   const nl=d==td&&now>=a*60&&now<=b*60?`<div class="gnow" style="top:${(now-a*60)/60*HH}px"></div>`:'';
   return{head,body:`<div class="dcol" ondragover="event.preventDefault()" ondrop="lgDrop(event,'${d}',${a},${HH})" onmousedown="lsStart(event,'${d}',${a},'${dc}',${HH})" style="height:${(b-a)*HH}px">${evh}${nl}</div>`}});
- const mob=days.map((d,i)=>{const L=all.filter(e=>e.d==d);return`<div class="lgd ${d==td?'today':''}"><div class="lgh"><b>${DAYS[i]}</b> <span class="mu">${pd(d).getDate()} ${MON[pd(d).getMonth()].slice(0,3)}</span></div>${L.map(e=>`<div class="evrow" style="--sc:${color(e)};opacity:${evDone(e)?.6:1}" onclick="lfEvOpen(LFEV['${e.cal}|${e.key}|${e.d}'])"><span class="mu">${e.t}</span><span><b>${esc(label(e))}</b> ${e.cal!='study'&&cals.length>1?`<span class="mu">· ${CAL[e.cal].n}</span>`:''}</span><span class="mu">${fmt(e.m)}</span></div>`).join('')||'<div class="mu" style="font-size:12px;padding:2px 0 6px">—</div>'}</div>`}).join('');
+ const mob=days.map((d,i)=>{const L=all.filter(e=>e.d==d);return`<div class="lgd ${d==td?'today':''}"><div class="lgh"><b>${DAYS[i]}</b> <span class="mu">${pd(d).getDate()} ${MON[pd(d).getMonth()].slice(0,3)}</span></div>${L.map(e=>`<div class="evrow${isLate(e)?' late':''}" style="--sc:${color(e)};opacity:${evDone(e)?.6:1}" onclick="lfEvOpen(LFEV['${e.cal}|${e.key}|${e.d}'])"><span class="mu">${e.t}</span><span><b>${esc(label(e))}</b> ${e.cal!='study'&&cals.length>1?`<span class="mu">· ${CAL[e.cal].n}</span>`:''}</span><span class="mu">${fmt(e.m)}</span></div>`).join('')||'<div class="mu" style="font-size:12px;padding:2px 0 6px">—</div>'}</div>`}).join('');
  return`<div class="cal lgdesk" style="--hh:${HH}px"><div class="dh"></div>${cols.map(c=>c.head).join('')}<div class="tcol" style="height:${(b-a)*HH}px">${hrs}</div>${cols.map(c=>c.body).join('')}</div><div class="lgm">${mob}</div>`}
 
 /* ---- wykres: ile jednostek jakiego rodzaju w tygodniu ---- */
-function weekCard(cal,ws,tgt){const all=evs(ws,addD(ws,6),cal),T=TYPES[cal],rows=Object.entries(T).map(([k,v])=>{const e=all.filter(x=>x.kind==k);return{k,n:v[0],c:v[1],p:e.length,d:e.filter(lfIsDone).length,t:(tgt||{})[k]||0}}).filter(r=>r.p||r.t),mx=Math.max(1,...rows.map(r=>Math.max(r.p,r.t))),P=rows.reduce((a,r)=>a+r.p,0),D=rows.reduce((a,r)=>a+r.d,0);
+function weekCard(cal,ws,tgt){const all=evs(ws,addD(ws,6),cal),T=TYPES[cal],rows=Object.entries(T).map(([k,v])=>{const e=all.filter(x=>x.kind==k&&!isLate(x));return{k,n:v[0],c:v[1],p:e.length,d:e.filter(lfIsDone).length,late:all.filter(x=>x.kind==k&&isLate(x)).length,t:(tgt||{})[k]||0}}).filter(r=>r.p||r.t||r.late),mx=Math.max(1,...rows.map(r=>Math.max(r.p,r.t))),P=rows.reduce((a,r)=>a+r.p,0),D=rows.reduce((a,r)=>a+r.d,0);
  const miss=rows.filter(r=>r.t>r.p);
- return`<div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Jednostki w tygodniu</h3><span class="mu">${D} zrobione · ${P} zaplanowane</span></div>${rows.length?rows.map(r=>`<div class="wr"><div class="row"><span><i class="dot" style="background:${r.c}"></i> ${r.n}</span><span class="mu"><b style="color:var(--tx)">${r.d}</b> / ${r.p}${r.t?' · cel '+r.t:''}</span></div><div class="wbar"><i style="width:${r.p/mx*100}%;background:${r.c};opacity:.4"></i><i style="width:${r.d/mx*100}%;background:${r.c}"></i>${r.t?`<b style="left:${r.t/mx*100}%" title="cel"></b>`:''}</div></div>`).join(''):'<div class="mu">Brak jednostek w tym tygodniu.</div>'}
+ return`<div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Jednostki w tygodniu</h3><span class="mu">${D} zrobione · ${P} zaplanowane</span></div>${rows.length?rows.map(r=>`<div class="wr"><div class="row"><span><i class="dot" style="background:${r.c}"></i> ${r.n}</span><span class="mu"><b style="color:var(--tx)">${r.d}</b> / ${r.p}${r.t?' · cel '+r.t:''}${r.late?` · <span class="st-bad">${r.late} zaległe</span>`:''}</span></div><div class="wbar"><i style="width:${r.p/mx*100}%;background:${r.c};opacity:.4"></i><i style="width:${r.d/mx*100}%;background:${r.c}"></i>${r.t?`<b style="left:${r.t/mx*100}%" title="cel"></b>`:''}</div></div>`).join(''):'<div class="mu">Brak jednostek w tym tygodniu.</div>'}
  ${miss.length?`<div class="mu" style="font-size:12px;margin-top:8px">Do celu brakuje: ${miss.map(r=>r.n+' ×'+(r.t-r.p)).join(', ')}</div>`:''}<div class="mu" style="font-size:11px;margin-top:6px">jasny pasek = zaplanowane, pełny = zrobione${tgt?', kreska = cel':''}</div></div>`}
 
 /* ---- wykres liniowy (SVG) ---- */
@@ -188,8 +193,10 @@ function homeLayout(c){const d=c.d,nx=c.exT[0]||c.exN[0];
  const exC=`<div class="tile" onclick="go('plan');pseg='g';render()"><span class="tl">Najbliższy egzamin</span>${nx?`<span class="tv" style="font-size:19px">${NAME[nx.subj]}</span><span class="ts">${c.exT.length?'dziś':c.dl(nx)} · ${nx.date.slice(5).split('-').reverse().join('.')}</span>`:'<span class="ts">Brak zaplanowanych</span>'}</div>`;
  const life=['me','dog'].flatMap(k=>evs(d,d,k));window.LFEV0={};life.forEach(e=>LFEV0[e.key]=e);
  const lh=life.length?`<div class="hsec"><div class="tl">Treningi dziś</div>${life.map(e=>`<label class="lrow" style="--sc:${CAL[e.cal].c}"><input type="checkbox" ${lfIsDone(e)?'checked':''} onchange="lfToggle('${e.key}','${e.d}')"><span class="mu">${e.t}</span><b onclick="event.preventDefault();lfEvOpen(LFEV0['${e.key}'])">${esc(e.n||tyOf(e)[0])}</b><span class="mu">${CAL[e.cal].n}</span></label>`).join('')}</div>`:'';
+ const LT=lateList().reverse();window.LFEV1={};LT.forEach(e=>LFEV1[e.cal+'|'+e.key+'|'+e.d]=e);
+ const lt=LT.length?`<div class="hsec"><div class="tl" style="color:#e5737d">Zaległe · ${LT.length}</div>${LT.slice(0,6).map(e=>`<label class="lrow late" style="--sc:#e5737d"><input type="checkbox" onchange="${e.cal=='study'?`markDone('${e.key}','${e.d}')`:`lfToggle('${e.key}','${e.d}')`}"><span class="mu">${dShort(e.d)}</span><b onclick="event.preventDefault();lfEvOpen(LFEV1['${e.cal}|${e.key}|${e.d}'])">${esc(e.cal=='study'?ttl(e):(e.n||tyOf(e)[0]))}</b><span class="mu">${CAL[e.cal].n}</span></label>`).join('')}${LT.length>6?`<div class="mu" style="font-size:12px">…i ${LT.length-6} więcej</div>`:''}<div class="mu" style="font-size:11px">Zaznacz jako zrobione albo przenieś w kalendarzu. Zaległe nie liczą się do planu tygodnia.</div></div>`:'';
  const tu=c.tu.length?`<div class="hsec"><div class="tl">Korepetycje dziś</div>${c.tu.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}" onclick="openDm('${e.key}','${e.d}')"><span><b>${NAME[e.subj]}</b></span><span>${e.t}–${hm(t2m(e.t)+e.m)}</span></div>`).join('')}</div>`:'';
  return`<div class="hgrid"><div class="dh1 ga-hd"><div style="flex:1;min-width:200px"><h1>${dlab(d)}</h1><div class="mu wkp" onclick="go('plan');pseg='w';render()">Nauka w tym tygodniu: ${fmt(c.st.total)} z ${fmt(c.tg)} · ${c.p}%</div></div>
  <div class="f quick"><select id="qs">${[...SUBJ.map(x=>[x[0],x[1]]),['lek','Lektury']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="pr" onclick="quick()">▶ Szybka sesja</button></div></div>
  <div class="hstrip ga-ti">${exC}${suppCard()}<div class="tile ringt">${ringMini()}</div></div>
- <div class="ga-ca">${homeCal()}</div><div class="hday ga-dy"><div class="tl" style="margin-bottom:8px">Plan dnia</div>${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}
+ <div class="ga-ca">${homeCal()}</div><div class="hday ga-dy"><div class="tl" style="margin-bottom:8px">Plan dnia</div>${lt}${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}

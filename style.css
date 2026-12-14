@@ -188,3 +188,9 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 
 .gev .rz{position:absolute;left:0;right:0;height:7px;cursor:ns-resize;pointer-events:auto!important;z-index:2}.gev .rt{top:0}.gev .rb{bottom:0}
 .gev .rz:hover{background:color-mix(in srgb,var(--sc) 60%,transparent)}
+
+/* ===== zaległe ===== */
+.gev.late{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,#e5737d 24%,transparent) 5px 10px),color-mix(in srgb,#e5737d 12%,var(--card));border:1px dashed #e5737d;border-left:3px solid #e5737d}
+.gev.late b{color:#e5737d}
+.lgm .evrow.late{border-left-color:#e5737d;background:color-mix(in srgb,#e5737d 14%,var(--card))}
+.ev.late{border-color:#e5737d}

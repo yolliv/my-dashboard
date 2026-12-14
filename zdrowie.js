@@ -90,7 +90,7 @@ function clReadEd(){if(!led||!led.cl||!document.getElementById('cl_i'))return;le
 function clAfterSave(l,kid){if(l.cal!='me'||!kid)return;const had=l.key?CL.all().find(x=>x.ek==l.key):null;
  if(l.kind=='climb'&&l.cl&&l.cl.rows.length&&!l.rep){const o={id:had?had.id:'c'+uid(),ek:kid,d:l.d,t:l.t,m:l.m,rows:l.cl.rows,inj:(l.cl.inj||'').trim(),note:l.nt};
   Object.keys(S).filter(k=>k.startsWith('lf:climb:')).forEach(k=>{S[k]=S[k].filter(x=>x.id!=o.id)});CL.shard(o.d).push(o);
-  if(o.rows.some(r=>r.s))lfDoneMap(l.d)[kid]=1}
+  if(o.rows.some(r=>r.s)&&!l.key)lfDoneMap(l.d)[kid]=1}
  else if(had){Object.keys(S).filter(k=>k.startsWith('lf:climb:')).forEach(k=>S[k].forEach(x=>{if(x.id==had.id)x.ek=''}))}}
 function clOpenS(id){const s=CL.all().find(x=>x.id==id);if(s&&s.ek&&evs(s.d,s.d,'me').some(e=>e.key==s.ek))lfEdit(s.ek,s.d);else clOpen(id)}
 

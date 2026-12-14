@@ -3,7 +3,7 @@
 const DOG={
  d(){return LF.ref('dog','',{name:'',birth:'',weights:[],vacc:[],vet:[],tgt:{}})},
  vs(v){if(!v.next)return['ok','brak terminu'];const n=Math.round((pd(v.next)-pd(today()))/864e5);return n<0?['bad','po terminie · '+(-n)+' dni']:n<=30?['wn','za '+n+' dni']:['ok','za '+n+' dni']},
- week(ws){const all=evs(ws,addD(ws,6),'dog'),o={};Object.keys(TYPES.dog).forEach(k=>o[k]={p:0,d:0});all.forEach(e=>{if(!o[e.kind])return;o[e.kind].p++;if(lfIsDone(e))o[e.kind].d++});return o},
+ week(ws){const all=evs(ws,addD(ws,6),'dog').filter(e=>!isLate(e)),o={};Object.keys(TYPES.dog).forEach(k=>o[k]={p:0,d:0});all.forEach(e=>{if(!o[e.kind])return;o[e.kind].p++;if(lfIsDone(e))o[e.kind].d++});return o},
  mini(){const D=DOG.d(),ws=wsOf(today()),w=DOG.week(ws),tg=Object.entries(D.tgt).filter(([k,v])=>v>0);
   const nx=D.vacc.filter(v=>v.next).sort((a,b)=>a.next<b.next?-1:1)[0];if(!tg.length&&!nx)return'';
   const tt=tg.reduce((a,[,v])=>a+v,0),dn=tg.reduce((a,[k,v])=>a+Math.min(v,(w[k]||{d:0}).d),0);
