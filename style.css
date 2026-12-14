@@ -138,3 +138,12 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 @media(max-width:1000px){.finl{grid-template-columns:1fr}}
 @media(max-width:760px){.lgdesk{display:none}.lgm{display:block}.tabs button{padding:4px 2px!important;font-size:10px!important}.tabs button.minor{display:none}.mobonly{display:block!important}.finbig{font-size:28px}}
 .mobonly{display:none}.tabs button{padding-left:12px;padding-right:12px}
+
+/* ===== pulpit kompaktowy ===== */
+.ringm{display:flex;flex-direction:column;align-items:center;gap:0}.ringm small{font-size:10px;color:var(--mu);margin-top:-2px}
+.hstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}.hstrip .card{margin:0}
+.hs{padding:12px 14px}.hs h3{font-size:13px;margin:0 0 6px}.hs .finbig{font-size:22px}.hs .sup{padding:3px 0;font-size:13px}.hs .row.sd{font-size:13px;padding:3px 0}
+.hmain{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:12px;align-items:start}
+.compact{padding:12px}.compact .gev{font-size:11px}
+@media(max-width:1000px){.hmain{grid-template-columns:1fr}.hday{order:-1}}
+.dh1{margin-bottom:12px}

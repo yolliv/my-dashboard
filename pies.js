@@ -13,7 +13,7 @@ let dseg='plan',dw=0;
 const addY=d=>{const x=pd(d);x.setFullYear(x.getFullYear()+1);return ymd(x)};
 
 function dogV(){const D=DOG.d(),seg=[['plan','Plan i treningi'],['hl','Zdrowie i waga']].map(([k,n])=>`<button class="${dseg==k?'on':''}" onclick="dseg='${k}';render()">${n}</button>`).join('');
- return`<div class="row planhead"><div class="seg2">${seg}</div><button onclick="dogProf()">⚙ ${D.name?esc(D.name):'Profil psa'}</button></div>${dseg=='plan'?dogPlan():dogHealth()}`}
+ return hNav('dog')+`<div class="row planhead"><div class="seg2">${seg}</div><button onclick="dogProf()">⚙ ${D.name?esc(D.name):'Profil psa'}</button></div>${dseg=='plan'?dogPlan():dogHealth()}`}
 views.dog=()=>dogV();
 
 function dogPlan(){const ws=addD(wsOf(today()),dw*7),D=DOG.d(),w=DOG.week(ws),tg=Object.entries(D.tgt).filter(([k,v])=>v>0);

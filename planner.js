@@ -83,6 +83,7 @@ function dash(){const d=today(),ws=wsOf(d),st=wk(ws),g=goals(ws),tg=SUBJ.reduce(
   ${exT.length?`<div class="card alert dsk">${exT.map(e=>`<b>Dziś egzamin: ${NAME[e.subj]}</b>`).join('<br>')}</div>`:''}
   ${tu.length?`<div class="card"><h3>Korepetycje dziś</h3>${tu.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}" onclick="openDm('${e.key}','${e.d}')"><span><b>${NAME[e.subj]}</b>${e.n?' <span class="mu">· '+esc(e.n)+'</span>':''}</span><span>${e.t}–${hm(t2m(e.t)+e.m)}</span></div>`).join('')}</div>`:''}
   ${exN.length?`<div class="card"><h3>Najbliższe egzaminy</h3>${exN.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}"><span><b>${NAME[e.subj]}</b></span><span class="mu">${dl(e)} · ${e.date.slice(5).split('-').reverse().join('.')}</span></div>`).join('')}</div>`:''}</aside>`:'';
+ if(typeof homeLayout=='function')return homeLayout({d,st,tg,p,rail,fr,exT,exN,tu,dl});
  return`<div class="dh1"><div style="flex:1;min-width:220px"><h1>${dlab(d)}</h1>
   <div class="mu wkp" onclick="tab='plan';pseg='w';render()">Ten tydzień: ${fmt(st.total)} z ${fmt(tg)} · ${p}%</div><div class="bar thin"><i style="width:${Math.min(100,p)}%"></i></div></div>
   <div class="f quick"><select id="qs">${[...SUBJ.map(x=>[x[0],x[1]]),['lek','Lektury']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="pr" onclick="quick()">▶ Szybka sesja</button></div></div>
