@@ -114,9 +114,10 @@ function lfToday(){const d=today(),ev=evs(d,d,'*').filter(e=>e.kind!='tutor'),su
 function ringHtml(){const t=lfToday(),r=46,c=2*Math.PI*r,col=t.pct==100?'var(--gr)':'var(--ac)';
  return`<div class="card ringc"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*t.pct/100} ${c}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">${t.total?t.pct+'%':'—'}</text></svg>
  <div><h3 style="margin:0 0 4px">Dziś zrobione</h3><div class="mu">${t.total?`${t.done} z ${t.total} zadań`:'Brak zadań na dziś'}</div><div class="mu" style="font-size:12px;margin-top:2px">nauka · treningi · pies · suplementy</div></div></div>`}
-function suppCard(){const d=today(),L=suppDue(d);
- if(!(SUPP().supp||[]).length)return`<div class="card"><h3>Suplementy i leki</h3><div class="mu">Nic nie skonfigurowano.</div><button style="margin-top:8px" onclick="go('health');hseg='supp';render()">Skonfiguruj</button></div>`;
- return`<div class="card"><h3>Suplementy i leki</h3>${L.length?L.map(s=>{const k=suppTaken(d,s.id);return`<label class="chk sup ${k?'on':''}"><input type="checkbox" ${k?'checked':''} onchange="suppToggle('${d}','${s.id}')"><span><b>${esc(s.n)}</b>${s.dose?' <span class="mu">· '+esc(s.dose)+'</span>':''}${s.slot?' <span class="mu">· '+esc(s.slot)+'</span>':''}</span></label>`}).join(''):'<div class="mu">Na dziś nic nie trzeba brać.</div>'}</div>`}
+function suppCard(){const d=today(),L=suppDue(d),all=SUPP().supp||[];
+ if(!all.length)return`<div class="tile" onclick="hseg='supp';go('health')"><span class="tl">Suplementy i leki</span><span class="ts">Skonfiguruj listę →</span></div>`;
+ const n=L.filter(s=>suppTaken(d,s.id)).length;
+ return`<div class="tile"><span class="tl">Suplementy i leki${L.length?' · '+n+'/'+L.length:''}</span><div class="pills">${L.length?L.map(s=>`<button class="pill sp ${suppTaken(d,s.id)?'on':''}" title="${esc(s.dose||'')}" onclick="suppToggle('${d}','${s.id}')">${esc(s.n)}</button>`).join(''):'<span class="ts">Na dziś nic.</span>'}</div></div>`}
 function miniCards(){let h='';
  if(typeof FIN!='undefined'&&FIN.configured())h+=FIN.mini();
  if(typeof DOG!='undefined')h+=DOG.mini();
@@ -128,7 +129,7 @@ function homeCal(){const ws=addD(wsOf(today()),lfw*7),C=LFC(),F=C.filt||{study:1
  <div class="f"><button onclick="lfw--;render()">←</button><button onclick="lfw=0;render()">Dziś</button><button onclick="lfw++;render()">→</button></div></div>
  <div class="chips" style="margin-bottom:10px">${Object.entries(CAL).map(([k,v])=>`<button class="fchip ${F[k]===0?'':'on'}" style="--sc:${v.c}" onclick="lfFilt('${k}')"><i></i>${v.n}</button>`).join('')}<span class="sp"></span>
  <button onclick="newEv('${today()}')">+ Nauka</button><button onclick="lfOpen('me','${today()}')">+ Trening</button><button onclick="lfOpen('dog','${today()}')">+ Pies</button></div>
- ${on.length?lifeGrid(ws,on,{mono:true,cal:'me',hh:38}):'<div class="mu">Włącz przynajmniej jeden kalendarz.</div>'}</div>`}
+ ${on.length?lifeGrid(ws,on,{mono:true,cal:'me',hh:36}):'<div class="mu">Włącz przynajmniej jeden kalendarz.</div>'}</div>`}
 function lfFilt(k){const C=LFC();C.filt=C.filt||{study:1,me:1,dog:1};C.filt[k]=C.filt[k]===0?1:0;save();render()}
 
 /* ---- zakładki ---- */
@@ -140,12 +141,12 @@ const schNav=()=>`<div class="row planhead schnav"><div class="seg2">${[['plan',
 /* ---- pulpit: kompaktowy układ ---- */
 function ringMini(){const t=lfToday(),r=26,c=2*Math.PI*r,col=t.pct==100?'var(--gr)':'var(--ac)';
  return`<div class="ringm" title="${t.done} z ${t.total}"><svg viewBox="0 0 64 64" width="62" height="62"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*t.pct/100} ${c}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="var(--tx)">${t.total?t.pct+'%':'—'}</text></svg><small>Dzisiejszy postęp</small></div>`}
-function homeLayout(c){const d=c.d,ex=[...c.exT.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}"><b>Dziś: ${NAME[e.subj]}</b></div>`),...c.exN.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}"><span><b>${NAME[e.subj]}</b></span><span class="mu">${c.dl(e)}</span></div>`)];
- const exC=`<div class="card hs"><h3>Egzaminy</h3>${ex.join('')||'<div class="mu">Brak zaplanowanych.</div>'}</div>`;
- const life=['me','dog'].flatMap(k=>evs(d,d,k)),lh=life.length?`<div class="card hs" style="margin-bottom:12px"><h3>Dziś · treningi</h3>${life.map(e=>`<div class="row sd txr" style="--sc:${CAL[e.cal].c}" onclick="lfEvOpen(LFEV0['${e.key}'])"><span><span class="mu">${e.t}</span> <b>${esc(e.n||tyOf(e)[0])}</b> <span class="mu">· ${CAL[e.cal].n}</span></span><input type="checkbox" ${lfIsDone(e)?'checked':''} onclick="event.stopPropagation()" onchange="lfToggle('${e.key}','${e.d}')"></div>`).join('')}</div>`:'';
- window.LFEV0={};life.forEach(e=>LFEV0[e.key]=e);
- const tu=c.tu.length?`<div class="card hs" style="margin-bottom:12px"><h3>Korepetycje dziś</h3>${c.tu.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}" onclick="openDm('${e.key}','${e.d}')"><span><b>${NAME[e.subj]}</b></span><span>${e.t}–${hm(t2m(e.t)+e.m)}</span></div>`).join('')}</div>`:'';
- return`<div class="dh1"><div style="flex:1;min-width:200px"><h1>${dlab(d)}</h1><div class="mu wkp" onclick="go('plan');pseg='w';render()">Nauka w tym tygodniu: ${fmt(c.st.total)} z ${fmt(c.tg)} · ${c.p}%</div><div class="bar thin"><i style="width:${Math.min(100,c.p)}%"></i></div></div>
+function homeLayout(c){const d=c.d,nx=c.exT[0]||c.exN[0];
+ const exC=`<div class="tile" onclick="go('plan');pseg='g';render()"><span class="tl">Najbliższy egzamin</span>${nx?`<span class="tv" style="font-size:19px">${NAME[nx.subj]}</span><span class="ts">${c.exT.length?'dziś':c.dl(nx)} · ${nx.date.slice(5).split('-').reverse().join('.')}</span>`:'<span class="ts">Brak zaplanowanych</span>'}</div>`;
+ const life=['me','dog'].flatMap(k=>evs(d,d,k));window.LFEV0={};life.forEach(e=>LFEV0[e.key]=e);
+ const lh=life.length?`<div class="hsec"><div class="tl">Treningi dziś</div>${life.map(e=>`<label class="lrow" style="--sc:${CAL[e.cal].c}"><input type="checkbox" ${lfIsDone(e)?'checked':''} onchange="lfToggle('${e.key}','${e.d}')"><span class="mu">${e.t}</span><b onclick="event.preventDefault();lfEvOpen(LFEV0['${e.key}'])">${esc(e.n||tyOf(e)[0])}</b><span class="mu">${CAL[e.cal].n}</span></label>`).join('')}</div>`:'';
+ const tu=c.tu.length?`<div class="hsec"><div class="tl">Korepetycje dziś</div>${c.tu.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}" onclick="openDm('${e.key}','${e.d}')"><span><b>${NAME[e.subj]}</b></span><span>${e.t}–${hm(t2m(e.t)+e.m)}</span></div>`).join('')}</div>`:'';
+ return`<div class="dh1"><div style="flex:1;min-width:200px"><h1>${dlab(d)}</h1><div class="mu wkp" onclick="go('plan');pseg='w';render()">Nauka w tym tygodniu: ${fmt(c.st.total)} z ${fmt(c.tg)} · ${c.p}%</div></div>
  <div class="f quick"><select id="qs">${[...SUBJ.map(x=>[x[0],x[1]]),['lek','Lektury']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="pr" onclick="quick()">▶ Szybka sesja</button></div></div>
- <div class="hstrip">${suppCard()}${exC}${miniCards()}<div class="card hs ringcard">${ringMini()}</div></div>
- <div class="hmain"><div>${homeCal()}</div><div class="hday"><h3 class="sh" style="margin-top:0">Podgląd dnia</h3>${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}
+ <div class="hstrip">${miniCards()}${exC}${suppCard()}<div class="tile ringt">${ringMini()}</div></div>
+ <div class="hmain"><div>${homeCal()}</div><div class="card hday"><div class="tl" style="margin-bottom:8px">Podgląd dnia</div>${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}

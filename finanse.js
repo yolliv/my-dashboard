@@ -17,7 +17,7 @@ const FIN={
  st(r){const f=FIN.d();if(r.avail<=0)return r.spent>0?'bad':(r.budget>0?'bad':'ok');const q=r.spent/r.avail;return q>=f.red/100?'bad':q>=f.amb/100?'wn':'ok'},
  addTx(t){FIN.txs(t.d.slice(0,4)).push({id:'t'+uid(),...t})},
  mini(){const m=mOf(today()),r=FIN.row(m),s=FIN.st(r);
-  return`<div class="card fin-${s}" onclick="go('fin')" style="cursor:pointer"><h3>Finanse · ${MONN[+m.slice(5)-1]}</h3><div class="finbig st-${s}">${money(r.left)}</div><div class="mu">zostało z ${money(r.avail)}</div><div class="bar thin fb-${s}"><i style="width:${r.avail>0?Math.min(100,r.spent/r.avail*100):100}%"></i></div></div>`}
+  return`<div class="tile" onclick="go('fin')"><span class="tl">Finanse · ${MONN[+m.slice(5)-1]}</span><span class="tv st-${s}">${money(r.left)}</span><div class="bar thin fb-${s}"><i style="width:${r.avail>0?Math.min(100,r.spent/r.avail*100):100}%"></i></div><span class="ts">z ${money(r.avail)} dostępnych</span></div>`}
 };
 let fm=mOf(today()),finT='exp',finSet=null;
 const fmoney=(n,sg)=>(sg&&n>0?'+':'')+money(n);

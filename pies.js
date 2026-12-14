@@ -6,8 +6,8 @@ const DOG={
  week(ws){const all=evs(ws,addD(ws,6),'dog'),o={};Object.keys(TYPES.dog).forEach(k=>o[k]={p:0,d:0});all.forEach(e=>{if(!o[e.kind])return;o[e.kind].p++;if(lfIsDone(e))o[e.kind].d++});return o},
  mini(){const D=DOG.d(),ws=wsOf(today()),w=DOG.week(ws),tg=Object.entries(D.tgt).filter(([k,v])=>v>0);
   const nx=D.vacc.filter(v=>v.next).sort((a,b)=>a.next<b.next?-1:1)[0];if(!tg.length&&!nx)return'';
-  const tt=tg.reduce((a,[,v])=>a+v,0),dn=tg.reduce((a,[k,v])=>a+Math.min(v,(w[k]||{d:0}).d),0),pl=tg.reduce((a,[k,v])=>a+Math.min(v,(w[k]||{p:0}).p),0);
-  return`<div class="card" onclick="go('dog')" style="cursor:pointer"><h3>Pies${D.name?' · '+esc(D.name):''}</h3>${tg.length?`<div>Treningi w tym tygodniu: <b>${dn}</b> zrobione · ${pl} zaplanowane z ${tt}</div><div class="bar thin"><i style="width:${tt?Math.min(100,dn/tt*100):0}%"></i></div>`:''}${nx?`<div style="margin-top:6px" class="st-${DOG.vs(nx)[0]}">${esc(nx.n)}: ${DOG.vs(nx)[1]}</div>`:''}</div>`}
+  const tt=tg.reduce((a,[,v])=>a+v,0),dn=tg.reduce((a,[k,v])=>a+Math.min(v,(w[k]||{d:0}).d),0);
+  return`<div class="tile" onclick="go('dog')"><span class="tl">Pies${D.name?' · '+esc(D.name):''}</span>${tg.length?`<span class="tv">${dn} <span class="mu" style="font-weight:400">/ ${tt}</span></span><span class="ts">treningów w tygodniu</span>`:''}${nx?`<span class="ts st-${DOG.vs(nx)[0]}">${esc(nx.n)}: ${DOG.vs(nx)[1]}</span>`:''}</div>`}
 };
 let dseg='plan',dw=0;
 const addY=d=>{const x=pd(d);x.setFullYear(x.getFullYear()+1);return ymd(x)};
