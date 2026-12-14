@@ -169,3 +169,11 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .lrow{display:grid;grid-template-columns:auto 44px 1fr auto;gap:8px;align-items:center;padding:5px 0 5px 8px;border-left:3px solid var(--sc);margin:3px 0;cursor:pointer;font-size:14px}.lrow input{width:auto}
 .homecal{padding:14px}.homecal .chips button{font-size:12px;padding:4px 10px}
 @media(max-width:1000px){.hstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.ringt{grid-column:span 2;height:84px}.hmain{grid-template-columns:1fr}}
+
+/* ===== pulpit v23: bez ramek, plan dnia z boku ===== */
+.hgrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);grid-template-areas:"hd dy" "ti dy" "ca dy";grid-template-rows:auto auto 1fr;column-gap:20px}
+.ga-hd{grid-area:hd}.ga-ti{grid-area:ti}.ga-ca{grid-area:ca}.ga-dy{grid-area:dy;align-self:start}
+.hstrip{grid-template-columns:repeat(3,minmax(0,1fr))}
+.homecal{padding:0}.hday{padding:0;margin:0}
+@media(max-width:1000px){.hgrid{grid-template-columns:1fr;grid-template-areas:"hd" "ti" "dy" "ca";grid-template-rows:none}.hstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.ringt{grid-column:span 2;height:84px}.ga-dy{margin-bottom:14px}}
+.hday{padding-top:22px}@media(max-width:1000px){.hday{padding-top:0}}
