@@ -1,4 +1,4 @@
-/* Study OS — pełne notatki do tematów (Przedmioty → temat → „📝 Notatki”).
+/* my-dashboard — pełne notatki do tematów (Przedmioty → temat → „📝 Notatki”).
    Edytor tekstu: formatowanie, kolory tekstu i zakreślacza, zwijane podpunkty, listy z wcięciami, zdjęcia, linki, cofanie/ponawianie.
    Zapis: S.notes = [{id: id tematu, h: HTML, u: czas zapisu}]. HTML jest czyszczony (whitelist) przy zapisie i wyświetlaniu.
    Zdjęcia są zmniejszane (max 1000 px, JPEG) i trzymane w notatce jako data: URL — stąd limit rozmiaru NT.MAX. */

@@ -1,4 +1,4 @@
-/* Study OS — naprawa listy tematów przedmiotu (Przedmioty → dół strony przedmiotu → „Naprawa listy tematów”).
+/* my-dashboard — naprawa listy tematów przedmiotu (Przedmioty → dół strony przedmiotu → „Naprawa listy tematów”).
    Porównuje Twoją listę z listą wzorcową z kodu aplikacji (bioSyl() dla biologii, phSyl() dla fizyki, seedSyl() dla pozostałych) i:
    • dodaje brakujące działy i tematy (na właściwym miejscu), z „co musisz umieć” (z) i odnośnikami do źródeł (q),
    • uzupełnia/poprawia pola z podstawy programowej (z, q) w istniejących tematach — także w tematach dodanych ręcznie (dopasowanie po nazwie),

@@ -1,11 +1,11 @@
-# AGENTS.md — Study OS
+# AGENTS.md — my-dashboard
 
 Aplikacja webowa do planowania i śledzenia nauki (matura), napisana w czystym HTML/CSS/vanilla JS z synchronizacją przez Supabase.
 
 ## Środowisko i wdrożenie
-- **Hosting produkcyjny**: GitHub Pages pod adresem `https://yolliv.github.io/study-os/` (podścieżka `/study-os/`).
+- **Hosting produkcyjny**: GitHub Pages pod adresem `https://yolliv.github.io/my-dashboard/` (podścieżka `/my-dashboard/`).
 - **Brak kroku builda / bundlera**: wszystkie pliki serwowane są statycznie bez kompilacji.
-- **Ścieżki względne**: wszystkie odwołania do zasobów muszą być względne (np. `style.css?v=...`, nigdy `/style.css`), aby działały zarówno lokalnie, jak i pod `/study-os/`.
+- **Ścieżki względne**: wszystkie odwołania do zasobów muszą być względne (np. `style.css?v=...`, nigdy `/style.css`), aby działały zarówno lokalnie, jak i pod `/my-dashboard/`.
 - **Cache-busting**: w `index.html` pliki `.css` i `.js` mają parametr wersji (`?v=10`). Przy zmianach kierowanych na produkcję podbijaj numer wersji w `index.html` (oraz ewentualnie w komentarzu nagłówkowym), żeby ominąć cache przeglądarki / GitHub Pages.
 - **Lokalny podgląd**: `python3 -m http.server 8080` w katalogu głównym i otwarcie `http://localhost:8080/`.
 
@@ -31,3 +31,4 @@ Kolejność `<script>` w `index.html` ma znaczenie (współdzielony globalny sta
 - Język interfejsu użytkownika, komunikatów i komentarzy w kodzie: **polski**.
 - Wprowadzaj zmiany możliwie zwięźle i spójnie z istniejącym stylem kodu.
 - Przy pracy z przeglądarką / weryfikacją UI korzystaj z `localhost` (pamiętając, że logowanie Supabase i przekierowania `redirectTo` używają `location.origin + location.pathname`).
+- Nazwa projektu to **my-dashboard** (dawniej Study OS). Wewnętrzne klucze `studyos.*` w `localStorage` i `window.STUDYOS_CONFIG` zostają bez zmian, żeby nie zgubić zapisanych danych.

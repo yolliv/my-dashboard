@@ -1,4 +1,4 @@
-/* Study OS — polecane tematy do planu tygodnia.
+/* my-dashboard — polecane tematy do planu tygodnia.
    Dla każdego przedmiotu program ustawia tematy w kolejności podstawy i podpowiada: kontynuuj (w trakcie), powtórz (wymaga powtórki
    albo „w większości opanowany” sprzed 30+ dni) oraz nowy (nierozpoczęty, od początku listy). Tematy „opanowane” nie są polecane.
    Nic się nie zapisuje samo: polecenia są liczone na bieżąco, a przypisanie tematu do bloku to Twoja decyzja (klik). */

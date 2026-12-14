@@ -1,4 +1,4 @@
-/* Study OS — lektury do matury (język polski).
+/* my-dashboard — lektury do matury (język polski).
    Źródło listy: podstawa programowa MEN dla liceum ogólnokształcącego i technikum (zpe.gov.pl), rok szkolny 2025/2026.
    [epoka, autor, tytuł, fragmenty?, tylko rozszerzenie?]. Kolejność wierszy = identyfikatory (lk01…) — nie przestawiaj,
    nowe pozycje dopisuj na końcu. Statusy użytkownika: S.books = [{id, st: 1 czytam | 2 przeczytane, d: data}] (+ własne pozycje u:1). */

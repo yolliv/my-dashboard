@@ -1,4 +1,4 @@
-/* Study OS — Dzisiaj, Plan (kalendarz, serie, korepetycje, lektura), licznik sesji.
+/* my-dashboard — Dzisiaj, Plan (kalendarz, serie, korepetycje, lektura), licznik sesji.
    Dane: S.plan (bloki jednorazowe i wyjątki serii), S.series (powtarzalne), S.run (trwająca sesja),
    sesje z polem bk = klucz bloku planu. Wszystko ma id, więc da się to później synchronizować. */
 const WD=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
