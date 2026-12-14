@@ -1,4 +1,4 @@
-/* Study OS — script.js (wersja 5: + edytor kolorów w menu ⋯) */
+/* my-dashboard — script.js (wersja 5: + edytor kolorów w menu ⋯) */
 const KEY='studyos.v1',$=s=>document.querySelector(s);
 const SUBJ=[['bio','Biologia',300,'biologia'],['mat','Matematyka',200,'matematyka'],['pol','Język polski',240,'polski'],['ang','Język angielski',210,'angielski'],['che','Chemia',120,'chemia'],['fiz','Fizyka',90,'fizyka'],['his','Hiszpański',0,'hiszpański']];
 const NAME=Object.fromEntries(SUBJ.map(x=>[x[0],x[1]]));NAME.lek='Lektury';
@@ -152,7 +152,7 @@ function exams(){const dd=e=>Math.round((pd(e.date)-pd(today()))/864e5);
  const l=S.exams.map((e,i)=>({e,i})).sort((a,b)=>a.e.date<b.e.date?-1:1).map(({e,i})=>`<div class="card row"><div><b>${NAME[e.subj]}</b><div class="mu">${dd(e)>=0?'za '+dd(e)+' dni':'po terminie — przedmiot nadal aktywny'}</div></div>
  <div class="f"><input type="date" value="${e.date}" onchange="S.exams[${i}].date=this.value;save();render()"><select onchange="S.exams[${i}].prio=this.value;save()">${['niski','normalny','wysoki'].map(p=>`<option ${p==e.prio?'selected':''}>${p}</option>`).join('')}</select></div></div>`).join('');
  return l+'<div class="mu">Egzamin nie kończy nauki przedmiotu. Cel egzaminacyjny ustawisz w zakładce Cele.</div>'}
-function exportD(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='study-os-backup-'+today()+'.json';a.click()}
+function exportD(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='my-dashboard-backup-'+today()+'.json';a.click()}
 async function importD(f){if(!f)return;if(window.Sync&&Sync.mode==='sync'&&!confirm('Przywrócenie kopii zastąpi dane także w chmurze i na innych urządzeniach. Kontynuować?'))return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.sessions)||!d.sets)throw 0;S=d;S.syl=S.syl||seedSyl();S.cur=S.cur||{};S.series=S.series||[];S.plan=S.plan||[];S.trash=S.trash||[];S.run=null;S.rdInit=S.rdInit||0;normP();save();render();toast('Przywrócono kopię')}catch(e){toast('Nieprawidłowy plik kopii')}}
 const MS=['Nie rozpoczęto','W trakcie nauki','Wymaga powtórki','W większości opanowany','Opanowany'],MW=[0,.3,.4,.75,1];
 const prog=a=>a.length?Math.round(a.reduce((x,t)=>x+MW[t.st],0)/a.length*100):0;
@@ -482,7 +482,7 @@ const TABS=[['dash','Dzisiaj','◷'],['plan','Plan','▦'],['subj','Przedmioty',
 const views={dash:()=>dash(),plan:()=>planV(),sessions:()=>sessions(),subj:()=>subjV(),topic:()=>topicV()};
 function go(t){tab=t;render();scrollTo(0,0)}
 function render(){document.documentElement.dataset.theme=S.theme;applyColors();const act=({topic:'school',plan:'school',subj:'school',sessions:'school'})[tab]||tab;
- $('#app').innerHTML=`<header class="top"><b class="brand">Study OS</b>
+ $('#app').innerHTML=`<header class="top"><b class="brand">my-dashboard</b>
  <nav class="tabs">${TABS.map(t=>`<button class="${act==t[0]?'on':''} ${t[0]=='sessions'?'minor':''}" onclick="go('${t[0]}')"><i>${t[2]}</i><span>${t[1]}</span></button>`).join('')}</nav><span class="sp"></span>${window.Sync?Sync.badge():''}
  <details class="menu"><summary>⋯</summary><div><button onclick="S.theme=S.theme=='dark'?'light':'dark';save();render()">Motyw: jasny / ciemny</button><button onclick="colorsPanel()">Kolory…</button><button onclick="exportD()">Eksport kopii</button>
  <button onclick="document.getElementById('bk').click()">Import kopii</button>${window.Sync?Sync.menu():''}</div></details><input id="bk" type="file" accept=".json" hidden onchange="importD(this.files[0])"></header>`+runBar()+`<main>${views[tab]()}</main>`+modals()}

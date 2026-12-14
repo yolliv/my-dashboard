@@ -1,4 +1,4 @@
-/* Study OS — synchronizacja z Supabase.
+/* my-dashboard — synchronizacja z Supabase.
    Warstwa nad istniejącym stanem S: aplikacja działa jak dotąd, a każda zmiana jest rozbijana na rekordy
    (id + JSON + znacznik czasu), wysyłana do Supabase i odbierana z innych urządzeń (Realtime).
    Stare dane z localStorage (klucz studyos.v1) NIE są nigdy usuwane ani zmieniane. */
@@ -155,7 +155,7 @@ function ov(h){let d=document.getElementById('authov');if(!d){d=document.createE
 const ovOff=()=>{const d=document.getElementById('authov');if(d)d.style.display='none'};
 function showAuth(mode,msg){Sync.mode='pending';const m=mode,esc2=s=>String(s||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
  const title={login:'Zaloguj się',signup:'Załóż konto',reset:'Odzyskiwanie hasła',newpass:'Ustaw nowe hasło'}[m],btn={login:'Zaloguj',signup:'Utwórz konto',reset:'Wyślij link',newpass:'Zapisz hasło'}[m];
- ov(`<div class="abox card"><h2>Study OS</h2><div class="mu" style="margin-bottom:14px">${title}</div>
+ ov(`<div class="abox card"><h2>my-dashboard</h2><div class="mu" style="margin-bottom:14px">${title}</div>
  <form onsubmit="Sync.auth('${m}');return false" class="aform">
  ${m=='newpass'?'':'<label>E-mail<input id="ae" type="email" autocomplete="email" required></label>'}
  ${m=='reset'?'':`<label>${m=='newpass'?'Nowe hasło (min. 8 znaków)':'Hasło'}<input id="ap" type="password" autocomplete="${m=='login'?'current-password':'new-password'}" required></label>`}
@@ -189,7 +189,7 @@ const Sync=window.Sync={mode:'pending',
  menu(){return st.uid?`<button onclick="Sync.logout()">Wyloguj (${String(st.email||'').replace(/[<>&"]/g,'')})</button>`:''},
  changed(){if(!st.uid)return;const R=flat();stamp(R);cacheSave();clearTimeout(st.dt);st.dt=setTimeout(syncNow,300);if(st.s!=='off')setSt('sync')},
  show:showAuth,ask:askUI,_pick(k){ovOff();const r=Sync._res;Sync._res=null;r&&r(k)},
- backup(){const l=legacyRaw();if(!l)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(l)],{type:'application/json'}));a.download='study-os-kopia-lokalna-'+today()+'.json';a.click()},
+ backup(){const l=legacyRaw();if(!l)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(l)],{type:'application/json'}));a.download='my-dashboard-kopia-lokalna-'+today()+'.json';a.click()},
  async auth(mode){const e=(document.getElementById('ae')||{}).value,p=(document.getElementById('ap')||{}).value,m=t=>{const x=document.getElementById('am');if(x)x.textContent=t};
   if(!st.sb)return m('Biblioteka Supabase nie załadowała się — sprawdź połączenie i odśwież stronę');
   try{

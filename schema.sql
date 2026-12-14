@@ -1,5 +1,5 @@
 -- =====================================================================
--- Study OS — schemat Supabase (wersja 1)
+-- my-dashboard — schemat Supabase (wersja 1)
 -- Wklej całość w: Supabase → SQL Editor → New query → Run.
 -- Skrypt można uruchomić ponownie bez szkody (nie kasuje danych) — także po aktualizacji aplikacji,
 -- gdy dochodzą nowe tabele (wersja 4: study_books = lektury; wersja 8: study_notes = notatki do tematów).
