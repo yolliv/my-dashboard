@@ -484,5 +484,5 @@ function go(t){tab=t;render();scrollTo(0,0)}
 function render(){document.documentElement.dataset.theme=S.theme;applyColors();const act=({topic:'school',plan:'school',subj:'school',sessions:'school'})[tab]||tab;
  $('#app').innerHTML=`<header class="top"><b class="brand">my-dashboard</b>
  <nav class="tabs">${TABS.map(t=>`<button class="${act==t[0]?'on':''} ${t[0]=='sessions'?'minor':''}" onclick="go('${t[0]}')"><i>${t[2]}</i><span>${t[1]}</span></button>`).join('')}</nav><span class="sp"></span>${window.Sync?Sync.badge():''}
- <details class="menu"><summary>⋯</summary><div><button onclick="S.theme=S.theme=='dark'?'light':'dark';save();render()">Motyw: jasny / ciemny</button><button onclick="colorsPanel()">Kolory…</button><button onclick="exportD()">Eksport kopii</button>
+ <details class="menu"><summary>⋯</summary><div><button onclick="S.theme=S.theme=='dark'?'light':'dark';save();render()">Motyw: jasny / ciemny</button><button onclick="colorsPanel()">Kolory…</button><button onclick="wsOpen()">Podsumowanie tygodnia</button><button onclick="exportD()">Eksport kopii</button>
  <button onclick="document.getElementById('bk').click()">Import kopii</button>${window.Sync?Sync.menu():''}</div></details><input id="bk" type="file" accept=".json" hidden onchange="importD(this.files[0])"></header>`+runBar()+`<main>${views[tab]()}</main>`+modals()}

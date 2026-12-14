@@ -199,4 +199,4 @@ function homeLayout(c){const d=c.d,nx=c.exT[0]||c.exN[0];
  return`<div class="hgrid"><div class="dh1 ga-hd"><div style="flex:1;min-width:200px"><h1>${dlab(d)}</h1><div class="mu wkp" onclick="go('plan');pseg='w';render()">Nauka w tym tygodniu: ${fmt(c.st.total)} z ${fmt(c.tg)} · ${c.p}%</div></div>
  <div class="f quick"><select id="qs">${[...SUBJ.map(x=>[x[0],x[1]]),['lek','Lektury']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="pr" onclick="quick()">▶ Szybka sesja</button></div></div>
  <div class="hstrip ga-ti">${exC}${suppCard()}<div class="tile ringt">${ringMini()}</div></div>
- <div class="ga-ca">${homeCal()}</div><div class="hday ga-dy"><div class="tl" style="margin-bottom:8px">Plan dnia</div>${lt}${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}
+ <div class="ga-ca">${isWeekend()&&typeof wsBanner=='function'?wsBanner():''}${homeCal()}</div><div class="hday ga-dy"><div class="tl" style="margin-bottom:8px">Plan dnia</div>${lt}${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}
