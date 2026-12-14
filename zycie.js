@@ -72,6 +72,22 @@ function lfDel(){lfRead();const l=led;if(!l||!l.key)return;
 
 /* ---- siatka tygodnia dla kalendarzy życia ---- */
 let lfw=0;
+/* zmiana długości bloku: chwyć górną lub dolną krawędź */
+const rzH=(cal,key,d,hh)=>`<i class="rz rt" onmousedown="rzStart(event,'${cal}','${key}','${d}','t',${hh})"></i><i class="rz rb" onmousedown="rzStart(event,'${cal}','${key}','${d}','b',${hh})"></i>`;
+let rz=null;
+function rzStart(ev,cal,key,d,edge,hh){if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();const el=ev.currentTarget.parentElement,e=evs(d,d,'*').find(x=>x.key==key);if(!e)return;
+ rz={cal,key,d,edge,hh,el,y:ev.clientY,t0:t2m(e.t),m0:e.m,top0:parseFloat(el.style.top),h0:parseFloat(el.style.height),t:t2m(e.t),m:e.m,moved:false}}
+document.addEventListener('mousemove',e=>{const r=rz;if(!r)return;let dm=Math.round((e.clientY-r.y)/r.hh*60/15)*15;if(Math.abs(e.clientY-r.y)>3)r.moved=true;
+ if(r.edge=='b'){r.t=r.t0;r.m=Math.max(15,Math.min(r.m0+dm,1440-r.t0))}else{const s=Math.max(0,Math.min(r.t0+dm,r.t0+r.m0-15));r.t=s;r.m=r.m0-(s-r.t0)}
+ r.el.style.top=(r.top0+(r.t-r.t0)/60*r.hh)+'px';r.el.style.height=Math.max((r.m)/60*r.hh-2,20)+'px';
+ const b=r.el.querySelector('b');if(b)b.textContent=hm(r.t)});
+document.addEventListener('mouseup',()=>{const r=rz;if(!r)return;rz=null;
+ const stop=e=>e.stopPropagation();document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),60);
+ if(!r.moved||(r.t==r.t0&&r.m==r.m0)){render();return}
+ const e=evs(r.d,r.d,'*').find(x=>x.key==r.key);if(!e){render();return}
+ if(e.src=='blk'){const b=PL().find(x=>x.id==e.id);b.t=hm(r.t);b.m=r.m}
+ else{const s=SER().find(x=>x.id==e.id);PL().push({id:'b'+uid(),sid:e.sid,od:e.od,cal:e.cal,kind:e.kind,subj:e.subj,top:e.top,n:e.n,nt:(s&&s.nt)||'',d:r.d,t:hm(r.t),m:r.m})}
+ save();render();toast(e.src=='ser'?'Zmieniono tylko to wystąpienie':'Zmieniono czas trwania')});
 let lgD=null;
 function lgDrag(ev,cal,key,d){lgD={cal,key,d,off:ev.offsetY};ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',key)}
 function lgDrop(ev,d,a,hh){ev.preventDefault();const g=lgD;lgD=null;if(!g)return;const y=ev.clientY-ev.currentTarget.getBoundingClientRect().top-g.off;let m=Math.round((a*60+y/hh*60)/15)*15;m=Math.max(0,Math.min(m,1425));
@@ -103,7 +119,7 @@ function lifeGrid(ws,cals,o={}){const HH=o.hh||window.HHD,days=[...Array(7)].map
  const cols=days.map((d,i)=>{const items=lanes(all.filter(e=>e.d==d).map(ev=>({ev,s:t2m(ev.t),e:Math.min(t2m(ev.t)+ev.m,1440)})));
   const head=`<div class="dh ${d==td?'today':''}"><small>${WD[i]}</small><b>${pd(d).getDate()}</b></div>`;
   const evh=items.map(({ev,s,e,c,n})=>{const dn=evDone(ev),col=color(ev);
-   return`<div class="gev" draggable="true" ondragstart="lgDrag(event,'${ev.cal}','${ev.key}','${ev.d}')" style="--sc:${col};top:${(s-a*60)/60*HH}px;height:${Math.max((e-s)/60*HH-2,20)}px;left:calc(${c/n*100}% + 1px);width:calc(${100/n}% - 3px);padding-right:22px;${dn?'opacity:.6;':''}cursor:pointer" onclick="event.stopPropagation();lfEvOpen(LFEV['${ev.cal}|${ev.key}|${ev.d}'])"><b>${ev.t}</b> ${esc(label(ev))}<span onclick="event.stopPropagation();${ev.cal=='study'?`markDone('${ev.key}','${ev.d}')`:`lfToggle('${ev.key}','${ev.d}')`}" title="Zaznacz jako zrobione" style="pointer-events:auto;position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid ${col};${dn?`background:${col};color:#fff;`:''}font-size:11px;line-height:14px;text-align:center;cursor:pointer">${dn?'✓':''}</span></div>`}).join('');
+   return`<div class="gev" draggable="true" ondragstart="lgDrag(event,'${ev.cal}','${ev.key}','${ev.d}')" style="--sc:${col};top:${(s-a*60)/60*HH}px;height:${Math.max((e-s)/60*HH-2,20)}px;left:calc(${c/n*100}% + 1px);width:calc(${100/n}% - 3px);padding-right:22px;${dn?'opacity:.6;':''}cursor:pointer" onclick="event.stopPropagation();lfEvOpen(LFEV['${ev.cal}|${ev.key}|${ev.d}'])"><b>${ev.t}</b> ${esc(label(ev))}<span onclick="event.stopPropagation();${ev.cal=='study'?`markDone('${ev.key}','${ev.d}')`:`lfToggle('${ev.key}','${ev.d}')`}" title="Zaznacz jako zrobione" style="pointer-events:auto;position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid ${col};${dn?`background:${col};color:#fff;`:''}font-size:11px;line-height:14px;text-align:center;cursor:pointer">${dn?'✓':''}</span>${rzH(ev.cal,ev.key,ev.d,HH)}</div>`}).join('');
   const nl=d==td&&now>=a*60&&now<=b*60?`<div class="gnow" style="top:${(now-a*60)/60*HH}px"></div>`:'';
   return{head,body:`<div class="dcol" ondragover="event.preventDefault()" ondrop="lgDrop(event,'${d}',${a},${HH})" onmousedown="lsStart(event,'${d}',${a},'${dc}',${HH})" style="height:${(b-a)*HH}px">${evh}${nl}</div>`}});
  const mob=days.map((d,i)=>{const L=all.filter(e=>e.d==d);return`<div class="lgd ${d==td?'today':''}"><div class="lgh"><b>${DAYS[i]}</b> <span class="mu">${pd(d).getDate()} ${MON[pd(d).getMonth()].slice(0,3)}</span></div>${L.map(e=>`<div class="evrow" style="--sc:${color(e)};opacity:${evDone(e)?.6:1}" onclick="lfEvOpen(LFEV['${e.cal}|${e.key}|${e.d}'])"><span class="mu">${e.t}</span><span><b>${esc(label(e))}</b> ${e.cal!='study'&&cals.length>1?`<span class="mu">· ${CAL[e.cal].n}</span>`:''}</span><span class="mu">${fmt(e.m)}</span></div>`).join('')||'<div class="mu" style="font-size:12px;padding:2px 0 6px">—</div>'}</div>`}).join('');
