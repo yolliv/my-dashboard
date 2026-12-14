@@ -133,7 +133,7 @@ function homeCal(){const ws=addD(wsOf(today()),lfw*7),C=LFC(),F=C.filt||{study:1
 function lfFilt(k){const C=LFC();C.filt=C.filt||{study:1,me:1,dog:1};C.filt[k]=C.filt[k]===0?1:0;save();render()}
 
 /* ---- zakładki ---- */
-TABS.length=0;TABS.push(['dash','Dzisiaj','◷'],['school','Szkoła','▦'],['fin','Finanse','＄'],['health','Zdrowie','♡']);
+TABS.length=0;TABS.push(['dash','Dzisiaj','◷'],['school','Szkoła','▦'],['fin','Finanse','＄'],['health','Zdrowie','♡'],['dog','Pies','🐾']);
 {const g=go;go=function(t){if(t=='school')t=window.SCH||'plan';if(['plan','subj','sessions'].includes(t))window.SCH=t;return g.call(this,t)}}
 const schNav=()=>`<div class="row planhead schnav"><div class="seg2">${[['plan','Plan'],['subj','Przedmioty'],['sessions','Sesje']].map(([k,n])=>`<button class="${(tab=='topic'?'subj':tab)==k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}</div></div>`;
 ['plan','subj','sessions','topic'].forEach(k=>{const f=views[k];views[k]=()=>schNav()+f()});

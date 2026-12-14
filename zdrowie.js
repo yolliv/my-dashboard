@@ -18,7 +18,7 @@ const CL={
 const TRN={up:['▲','Progres','st-ok'],down:['▼','Spadek','st-bad'],flat:['▬','Bez zmian','mu']};
 const evNote=e=>{const s=e.src=='blk'?PL().find(b=>b.id==e.id):SER().find(x=>x.id==e.id);return(s&&s.nt)||''};
 
-const hNav=a=>`<div class="row planhead"><div class="seg2">${[['tr','Treningi'],['cl','Wspinaczka'],['supp','Suplementy i leki']].map(([k,n])=>`<button class="${a==k?'on':''}" onclick="hseg='${k}';go('health')">${n}</button>`).join('')}<button class="${a=='dog'?'on':''}" onclick="go('dog')">Pies</button></div></div>`;
+const hNav=a=>`<div class="row planhead"><div class="seg2">${[['tr','Treningi'],['cl','Wspinaczka'],['supp','Suplementy i leki']].map(([k,n])=>`<button class="${a==k?'on':''}" onclick="hseg='${k}';go('health')">${n}</button>`).join('')}</div></div>`;
 function healthV(){return hNav(hseg)+(hseg=='tr'?hTrain():hseg=='cl'?hClimb():hSupp())}
 views.health=()=>healthV();
 
