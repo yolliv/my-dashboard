@@ -24,9 +24,9 @@ const lfDoneMap=d=>LF.ref('done',mOf(d),{});
 const lfIsDone=e=>!!LF.get('done',mOf(e.d),{})[e.key];
 function lfToggle(key,d){const m=lfDoneMap(d);if(m[key])delete m[key];else m[key]=1;save();render()}
 const evDone=e=>e.cal=='study'?doneMin(e.key)>0:lfIsDone(e);
-/* zaległe: czas bloku minął, a nie został wykonany — nie liczy się do planu tygodnia */
-const isLate=e=>e.kind!='tutor'&&!evDone(e)&&(e.d<today()||(e.d==today()&&t2m(e.t)+e.m<=nowM()));
-function lateList(){const t=today();return evs(addD(t,-21),t,'*').filter(isLate)}
+/* zaległe: czas bloku minął w bieżącym tygodniu, a nie został wykonany — nie liczy się do planu tygodnia; co tydzień zaczyna się od zera */
+const isLate=e=>e.kind!='tutor'&&e.d>=wsOf(today())&&!evDone(e)&&(e.d<today()||(e.d==today()&&t2m(e.t)+e.m<=nowM()));
+function lateList(){const t=today();return evs(wsOf(t),t,'*').filter(isLate)}
 
 /* ---- modal własny (nie koliduje z render()) ---- */
 function lfModal(h){let m=document.getElementById('lfm');if(!m){m=document.createElement('div');m.id='lfm';document.body.appendChild(m)}
