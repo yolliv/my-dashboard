@@ -27,7 +27,7 @@ function hTrain(){const ws=addD(wsOf(today()),hw*7),L=evs(addD(today(),-90),toda
  const legend=`<div class="chips" style="margin-top:10px">${Object.entries(TYPES.me).map(([k,v])=>`<span class="pill" style="border-color:${v[1]}"><i class="dot" style="background:${v[1]}"></i> ${v[0]}</span>`).join('')}</div>`;
  return`<div class="row planhead" style="margin-top:0">${nav}</div><div class="cols2"><div><div class="card">${lifeGrid(ws,['me'],{cal:'me'})}${legend}</div>
  <div class="card"><h3>Ostatnie treningi siłowe</h3>${L.length?L.map(e=>`<div class="row sd txr" onclick="lfEdit('${e.key}','${e.d}')" style="cursor:pointer"><span><b>${esc(e.n||'Trening siłowy')}</b>${evNote(e)?`<br><span class="mu">${esc(evNote(e)).replace(/\n/g,'<br>')}</span>`:''}</span><span class="mu">${dlab(e.d)}</span></div>`).join(''):'<div class="mu">Brak. Dodaj trening rodzaju „Trening siłowy” — wpisz nazwę i opcjonalnie notatkę.</div>'}</div></div>
- <div>${weekCard('me',ws)}${climbStats()}</div></div>`}
+ <div>${weekCard('me',ws,SUPP().tgt||{})}<button onclick="meTgt()" style="margin-bottom:12px">Ustaw cele tygodniowe</button>${climbStats()}</div></div>`}
 
 /* ---- wspinaczka ---- */
 function climbStats(){const L=CL.all(),tr=CL.trend(),td=today(),d30=addD(td,-30),d60=addD(td,-60);
@@ -93,3 +93,7 @@ function clAfterSave(l,kid){if(l.cal!='me'||!kid)return;const had=l.key?CL.all()
   if(o.rows.some(r=>r.s))lfDoneMap(l.d)[kid]=1}
  else if(had){Object.keys(S).filter(k=>k.startsWith('lf:climb:')).forEach(k=>S[k].forEach(x=>{if(x.id==had.id)x.ek=''}))}}
 function clOpenS(id){const s=CL.all().find(x=>x.id==id);if(s&&s.ek&&evs(s.d,s.d,'me').some(e=>e.key==s.ek))lfEdit(s.ek,s.d);else clOpen(id)}
+
+/* ---- cele tygodniowe: treningi ---- */
+function meTgt(){const t=SUPP().tgt||{};lfModal(`<h3 style="margin-top:0">Cele tygodniowe</h3><div class="mu" style="margin-bottom:10px">Ile jednostek danego rodzaju w tygodniu (0 = bez celu).</div><div class="f" style="flex-direction:column;align-items:stretch;gap:8px">${Object.entries(TYPES.me).map(([k,v])=>`<label style="flex-direction:row;align-items:center;justify-content:space-between"><span><i class="dot" style="background:${v[1]}"></i> ${v[0]}</span><input type="text" id="mt_${k}" size="3" value="${t[k]||0}"></label>`).join('')}</div><div class="f" style="margin-top:14px"><span class="sp"></span><button class="pr" onclick="meTgtSave()">Zapisz</button></div>`)}
+function meTgtSave(){const H=SUPP();H.tgt={};Object.keys(TYPES.me).forEach(k=>{const v=parseInt(gv('mt_'+k));if(v>0)H.tgt[k]=Math.min(v,50)});lfClose();save();render()}
