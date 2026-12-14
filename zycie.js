@@ -72,6 +72,14 @@ function lfDel(){lfRead();const l=led;if(!l||!l.key)return;
 
 /* ---- siatka tygodnia dla kalendarzy życia ---- */
 let lfw=0;
+let lgD=null;
+function lgDrag(ev,cal,key,d){lgD={cal,key,d,off:ev.offsetY};ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',key)}
+function lgDrop(ev,d,a,hh){ev.preventDefault();const g=lgD;lgD=null;if(!g)return;const y=ev.clientY-ev.currentTarget.getBoundingClientRect().top-g.off;let m=Math.round((a*60+y/hh*60)/15)*15;m=Math.max(0,Math.min(m,1425));
+ if(g.cal=='study')return moveEv(g.key,g.d,d,hm(m));
+ const e=evs(g.d,g.d,'*').find(x=>x.key==g.key);if(!e)return;
+ if(e.src=='blk'){const b=PL().find(x=>x.id==e.id);b.d=d;b.t=hm(m)}
+ else{const s=SER().find(x=>x.id==e.id);PL().push({id:'b'+uid(),sid:e.sid,od:e.od,cal:e.cal,kind:e.kind,n:e.n,nt:(s&&s.nt)||'',d,t:hm(m),m:e.m})}
+ save();render();toast(e.src=='ser'?'Przeniesiono tylko to wystąpienie':'Przeniesiono')}
 let lsel=null;
 const lsM=(s,y)=>Math.round((s.a*60+y/s.hh*60)/15)*15;
 function lsStart(ev,d,a,cal,hh){if(ev.button!==0||ev.target!==ev.currentTarget)return;const col=ev.currentTarget,r=col.getBoundingClientRect(),y=ev.clientY-r.top;
@@ -95,9 +103,9 @@ function lifeGrid(ws,cals,o={}){const HH=o.hh||window.HHD,days=[...Array(7)].map
  const cols=days.map((d,i)=>{const items=lanes(all.filter(e=>e.d==d).map(ev=>({ev,s:t2m(ev.t),e:Math.min(t2m(ev.t)+ev.m,1440)})));
   const head=`<div class="dh ${d==td?'today':''}"><small>${WD[i]}</small><b>${pd(d).getDate()}</b></div>`;
   const evh=items.map(({ev,s,e,c,n})=>{const dn=evDone(ev),col=color(ev);
-   return`<div class="gev" style="--sc:${col};top:${(s-a*60)/60*HH}px;height:${Math.max((e-s)/60*HH-2,20)}px;left:calc(${c/n*100}% + 1px);width:calc(${100/n}% - 3px);padding-right:22px;${dn?'opacity:.6;':''}cursor:pointer" onclick="event.stopPropagation();lfEvOpen(LFEV['${ev.cal}|${ev.key}|${ev.d}'])"><b>${ev.t}</b> ${esc(label(ev))}<span onclick="event.stopPropagation();${ev.cal=='study'?`markDone('${ev.key}','${ev.d}')`:`lfToggle('${ev.key}','${ev.d}')`}" title="Zaznacz jako zrobione" style="pointer-events:auto;position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid ${col};${dn?`background:${col};color:#fff;`:''}font-size:11px;line-height:14px;text-align:center;cursor:pointer">${dn?'✓':''}</span></div>`}).join('');
+   return`<div class="gev" draggable="true" ondragstart="lgDrag(event,'${ev.cal}','${ev.key}','${ev.d}')" style="--sc:${col};top:${(s-a*60)/60*HH}px;height:${Math.max((e-s)/60*HH-2,20)}px;left:calc(${c/n*100}% + 1px);width:calc(${100/n}% - 3px);padding-right:22px;${dn?'opacity:.6;':''}cursor:pointer" onclick="event.stopPropagation();lfEvOpen(LFEV['${ev.cal}|${ev.key}|${ev.d}'])"><b>${ev.t}</b> ${esc(label(ev))}<span onclick="event.stopPropagation();${ev.cal=='study'?`markDone('${ev.key}','${ev.d}')`:`lfToggle('${ev.key}','${ev.d}')`}" title="Zaznacz jako zrobione" style="pointer-events:auto;position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid ${col};${dn?`background:${col};color:#fff;`:''}font-size:11px;line-height:14px;text-align:center;cursor:pointer">${dn?'✓':''}</span></div>`}).join('');
   const nl=d==td&&now>=a*60&&now<=b*60?`<div class="gnow" style="top:${(now-a*60)/60*HH}px"></div>`:'';
-  return{head,body:`<div class="dcol" onmousedown="lsStart(event,'${d}',${a},'${dc}',${HH})" style="height:${(b-a)*HH}px">${evh}${nl}</div>`}});
+  return{head,body:`<div class="dcol" ondragover="event.preventDefault()" ondrop="lgDrop(event,'${d}',${a},${HH})" onmousedown="lsStart(event,'${d}',${a},'${dc}',${HH})" style="height:${(b-a)*HH}px">${evh}${nl}</div>`}});
  const mob=days.map((d,i)=>{const L=all.filter(e=>e.d==d);return`<div class="lgd ${d==td?'today':''}"><div class="lgh"><b>${DAYS[i]}</b> <span class="mu">${pd(d).getDate()} ${MON[pd(d).getMonth()].slice(0,3)}</span></div>${L.map(e=>`<div class="evrow" style="--sc:${color(e)};opacity:${evDone(e)?.6:1}" onclick="lfEvOpen(LFEV['${e.cal}|${e.key}|${e.d}'])"><span class="mu">${e.t}</span><span><b>${esc(label(e))}</b> ${e.cal!='study'&&cals.length>1?`<span class="mu">· ${CAL[e.cal].n}</span>`:''}</span><span class="mu">${fmt(e.m)}</span></div>`).join('')||'<div class="mu" style="font-size:12px;padding:2px 0 6px">—</div>'}</div>`}).join('');
  return`<div class="cal lgdesk" style="--hh:${HH}px"><div class="dh"></div>${cols.map(c=>c.head).join('')}<div class="tcol" style="height:${(b-a)*HH}px">${hrs}</div>${cols.map(c=>c.body).join('')}</div><div class="lgm">${mob}</div>`}
 
