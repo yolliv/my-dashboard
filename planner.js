@@ -16,14 +16,14 @@ const subN=e=>{if(e.kind=='read'){const b=bookOf(e.top);return b?b.a:''}return t
 let pw=0,pseg='w',pdy=today(),mdet=null,medit=null,mstop=null;
 
 /* ---------- dane: wydarzenia z bloków i serii ---------- */
-function evs(a,b){const out=[],ov=new Set();
+function evs(a,b,cal){const out=[],ov=new Set();
  PL().forEach(p=>{if(p.sid&&p.od)ov.add(p.sid+'@'+p.od)});
- PL().forEach(p=>{if(p.d>=a&&p.d<=b)out.push({key:p.id,src:'blk',id:p.id,sid:p.sid||null,od:p.od||null,kind:p.kind||'study',subj:p.subj,top:p.top||'',n:p.n||'',d:p.d,t:p.t,m:p.m})});
+ PL().forEach(p=>{if(p.d>=a&&p.d<=b)out.push({key:p.id,src:'blk',id:p.id,sid:p.sid||null,od:p.od||null,cal:p.cal||'study',kind:p.kind||'study',subj:p.subj,top:p.top||'',n:p.n||'',d:p.d,t:p.t,m:p.m})});
  SER().forEach(s=>{if(s.on===false)return;
   for(let d=a;d<=b;d=addD(d,1)){
    if(!s.dows.includes(dowOf(d))||d<s.from||(s.to&&d>s.to)||(s.skip||[]).includes(d)||ov.has(s.id+'@'+d))continue;
-   out.push({key:s.id+'@'+d,src:'ser',id:s.id,sid:s.id,od:d,kind:s.kind,subj:s.subj,top:s.top||'',n:s.n||'',d,t:s.t,m:s.m})}});
- return out.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.t<y.t?-1:x.t>y.t?1:0)}
+   out.push({key:s.id+'@'+d,src:'ser',id:s.id,sid:s.id,od:d,cal:s.cal||'study',kind:s.kind,subj:s.subj,top:s.top||'',n:s.n||'',d,t:s.t,m:s.m})}});
+ return out.filter(e=>cal=='*'||e.cal==(cal||'study')).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.t<y.t?-1:x.t>y.t?1:0)}
 const evOf=(key,d)=>evs(d,d).find(e=>e.key==key);
 const doneMin=key=>S.sessions.filter(s=>s.bk==key).reduce((a,s)=>a+s.m,0);
 function normP(){S.series=S.series||[];S.plan=S.plan||[];S.books=S.books||[];S.run=S.run||null;
@@ -149,7 +149,7 @@ function serRow(s){const tn=subN(s);
  return`<div class="card srow2 ${s.on===false?'off':''}" style="--sc:${COL[s.subj]}"><div><b>${s.dows.length==7?'Codziennie':s.dows.map(i=>WD[i]).join(', ')}</b> · ${s.t}–${hm(t2m(s.t)+s.m)} <span class="bd">${KL[s.kind]}</span>
  <div>${ttl(s)}${tn?' · '+esc(tn):''} <span class="mu">${s.n?esc(s.n)+' · ':''}od ${s.from}${s.to?' do '+s.to:''}${s.on===false?' · wstrzymana':''}</span></div></div>
  <div class="f"><button onclick="serToggle('${s.id}')">${s.on===false?'Wznów':'Wstrzymaj'}</button><button onclick="serEdit('${s.id}')">Edytuj</button>${s.kind=='read'?'':`<button onclick="serDel('${s.id}')">Usuń</button>`}</div></div>`}
-function planSeries(){const L=[...SER()].sort((a,b)=>(a.kind=='read'?-1:0)-(b.kind=='read'?-1:0)||a.dows[0]-b.dows[0]||(a.t<b.t?-1:1));
+function planSeries(){const L=SER().filter(x=>(x.cal||'study')=='study').sort((a,b)=>(a.kind=='read'?-1:0)-(b.kind=='read'?-1:0)||a.dows[0]-b.dows[0]||(a.t<b.t?-1:1));
  return`<div class="f" style="margin-bottom:12px"><button class="pr" onclick="serNew('study')">+ Stały blok nauki</button><button onclick="serNew('tutor')">+ Stałe korepetycje</button><button onclick="serNew('read')">+ Stała lektura</button></div>
  ${L.map(serRow).join('')||'<div class="card mu">Brak stałych bloków.</div>'}
  <div class="mu">Edycja serii zmienia wszystkie wystąpienia. Pojedyncze wystąpienie zmienisz lub usuniesz w kalendarzu — seria pozostanie nietknięta.</div>`}

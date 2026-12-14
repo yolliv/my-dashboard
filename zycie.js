@@ -1,0 +1,138 @@
+/* ===== zycie.js — wspólny rdzeń modułów: Finanse, Pies, Zdrowie + pulpit =====
+   Dane nowych modułów to dodatkowe klucze S ('lf:<kolekcja>[:<fragment>]'), więc synchronizują się
+   automatycznie (jako rekordy „settings” x:<klucz>) — bez zmian w bazie. Nic z istniejących danych nie jest ruszane.
+   Zdarzenia kalendarzy „Ja” i „Pies” leżą w S.plan / S.series z polem cal ('me' | 'dog'); nauka ma cal 'study'. */
+const LF={get(c,s,def){const v=S['lf:'+c+(s?':'+s:'')];return v===undefined||v===null?def:v},ref(c,s,def){const k='lf:'+c+(s?':'+s:'');if(S[k]===undefined||S[k]===null)S[k]=def;return S[k]}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=s=>{const n=parseFloat(String(s??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN};
+const money=n=>(Math.round(n*100)/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const mOf=d=>d.slice(0,7),addM=(m,n)=>{const[y,k]=m.split('-').map(Number),x=new Date(y,k-1+n,1);return x.getFullYear()+'-'+pad(x.getMonth()+1)};
+const MONN=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const mLab=m=>{const[y,k]=m.split('-').map(Number);return MONN[k-1]+' '+y};
+const dShort=d=>d.slice(8)+'.'+d.slice(5,7);
+const LFC=()=>S.lifeCfg=S.lifeCfg||{};
+
+/* ---- kalendarze i typy jednostek ---- */
+const CAL={study:{n:'Nauka',c:'#9DC6E8'},me:{n:'Ja',c:'#A6D2B2'},dog:{n:'Pies',c:'#E9B58C'}};
+const TYPES={
+ me:{str:['Trening siłowy','#E69DA3'],climb:['Wspinaczka','#9DC6E8'],cardio:['Bieg / cardio','#E8D795'],oth:['Inne','#A6D2B2']},
+ dog:{frisbee:['Frisbee','#9DC6E8'],agility:['Agility','#E9B58C'],obed:['Obedience','#E5A9C9'],sheep:['Owce','#A6D2B2'],fit:['Fitness','#E8D795'],oth:['Inny trening','#b8b8c4'],walk:['Dłuższy spacer','#8fd0c4'],int:['Interwały','#E69DA3'],vet:['Weterynarz','#d98a8a']}};
+const tyOf=e=>(TYPES[e.cal]||{})[e.kind]||[e.kind||'?','#b8b8c4'];
+
+/* ---- zrobione (kalendarze Ja / Pies) ---- */
+const lfDoneMap=d=>LF.ref('done',mOf(d),{});
+const lfIsDone=e=>!!LF.get('done',mOf(e.d),{})[e.key];
+function lfToggle(key,d){const m=lfDoneMap(d);if(m[key])delete m[key];else m[key]=1;save();render()}
+const evDone=e=>e.cal=='study'?doneMin(e.key)>0:lfIsDone(e);
+
+/* ---- modal własny (nie koliduje z render()) ---- */
+function lfModal(h){let m=document.getElementById('lfm');if(!m){m=document.createElement('div');m.id='lfm';document.body.appendChild(m)}
+ m.innerHTML=`<div class="ov" onclick="if(event.target==this)lfClose()"><div class="sheet">${h}<button class="x" onclick="lfClose()" aria-label="Zamknij">✕</button></div></div>`}
+function lfClose(){const m=document.getElementById('lfm');if(m)m.remove()}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')lfClose()});
+const gv=id=>{const e=document.getElementById(id);return e?e.value:''};
+
+/* ---- edytor zdarzeń (Ja / Pies) ---- */
+let led=null;
+function lfOpen(cal,d,t){led={cal,key:null,d,t:t||'18:00',m:60,kind:Object.keys(TYPES[cal])[0],n:'',nt:'',rep:false,dows:[dowOf(d)],to:'',scope:'one'};lfEdRender()}
+function lfEdit(key,d){const e=evs(d,d,'*').find(x=>x.key==key);if(!e)return;
+ const src=e.src=='blk'?PL().find(b=>b.id==e.id):SER().find(s=>s.id==e.id),ser=e.sid?SER().find(s=>s.id==e.sid):null;
+ led={cal:e.cal,key,src:e.src,id:e.id,sid:e.sid,od:e.od,d:e.d,t:e.t,m:e.m,kind:e.kind,n:e.n,nt:(src&&src.nt)||'',rep:false,dows:ser?[...ser.dows]:[],to:'',scope:'one'};lfEdRender()}
+function lfRead(){if(!led)return;const g=id=>document.getElementById(id);if(!g('le_d'))return;
+ led.kind=gv('le_k');led.n=gv('le_n');led.d=gv('le_d')||led.d;led.t=gv('le_t')||led.t;led.m=Math.max(5,parseInt(gv('le_m'))||60);led.nt=gv('le_nt');
+ if(g('le_rep'))led.rep=g('le_rep').checked;led.dows=[...document.querySelectorAll('#lfm .dw.on')].map(b=>+b.dataset.d);led.to=gv('le_to');
+ const sc=document.querySelector('#lfm input[name=le_sc]:checked');if(sc)led.scope=sc.value}
+function lfEdRender(){const l=led,T=TYPES[l.cal],isSer=!!l.sid,all=l.scope=='all'&&isSer;
+ lfModal(`<div class="mh" style="--sc:${CAL[l.cal].c}"><h3 style="margin:0">${l.key?'Edytuj':'Nowe'} · ${CAL[l.cal].n}</h3></div>
+ <div class="f" style="flex-direction:column;align-items:stretch;gap:10px">
+ ${isSer?`<div class="chips" style="gap:10px"><label class="chk"><input type="radio" name="le_sc" value="one" ${l.scope=='one'?'checked':''} onchange="lfRead();lfEdRender()"> Tylko to wystąpienie</label><label class="chk"><input type="radio" name="le_sc" value="all" ${all?'checked':''} onchange="lfRead();lfEdRender()"> Cała seria</label></div>`:''}
+ <label>Rodzaj<select id="le_k">${Object.entries(T).map(([k,v])=>`<option value="${k}" ${l.kind==k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+ <label>Nazwa${l.cal=='me'?' (np. nazwa treningu)':''}<input type="text" id="le_n" value="${esc(l.n)}" placeholder="opcjonalnie"></label>
+ <div class="f"><label>Data<input type="date" id="le_d" value="${l.d}" ${all?'disabled':''}></label><label>Godzina<input type="time" id="le_t" value="${l.t}"></label><label>Czas (min)<input type="text" id="le_m" size="5" value="${l.m}"></label></div>
+ <label>Notatka<textarea id="le_nt" rows="3">${esc(l.nt)}</textarea></label>
+ ${!l.key?`<label class="chk"><input type="checkbox" id="le_rep" ${l.rep?'checked':''} onchange="lfRead();lfEdRender()"> Powtarzaj co tydzień</label>
+ ${l.rep?`<div class="chips">${WD.map((w,i)=>`<button class="dw ${l.dows.includes(i)?'on':''}" data-d="${i}" onclick="this.classList.toggle('on')">${w}</button>`).join('')}</div><label>Do (opcjonalnie)<input type="date" id="le_to" value="${l.to}"></label>`:''}`:''}
+ </div><div class="f" style="margin-top:14px">${l.key?`<button onclick="lfDel()">Usuń</button>`:''}<span class="sp"></span><button class="pr" onclick="lfSave()">Zapisz</button></div>`)}
+function lfSave(){lfRead();const l=led;if(!l.d||!l.t){toast('Podaj datę i godzinę');return}
+ const o={cal:l.cal,kind:l.kind,n:l.n.trim(),nt:l.nt,t:l.t,m:l.m};
+ if(!l.key){if(l.rep&&l.dows.length)SER().push({id:'sr'+uid(),...o,dows:l.dows,from:l.d,to:l.to||'',skip:[],on:true});else PL().push({id:'b'+uid(),...o,d:l.d})}
+ else if(!l.sid)Object.assign(PL().find(b=>b.id==l.id),o,{d:l.d});
+ else if(l.scope=='all'){const s=SER().find(x=>x.id==l.sid);if(s)Object.assign(s,o)}
+ else if(l.src=='blk')Object.assign(PL().find(b=>b.id==l.id),o,{d:l.d});
+ else PL().push({id:'b'+uid(),sid:l.sid,od:l.od,...o,d:l.d});
+ lfClose();save();render()}
+function lfDel(){lfRead();const l=led;if(!l||!l.key)return;
+ const all=l.sid&&l.scope=='all';if(!confirm(all?'Usunąć całą serię (wszystkie wystąpienia)?':'Usunąć to zdarzenie?'))return;
+ if(!l.sid)S.plan=PL().filter(b=>b.id!=l.id);
+ else if(all){S.series=SER().filter(x=>x.id!=l.sid);S.plan=PL().filter(b=>b.sid!=l.sid)}
+ else{if(l.src=='blk')S.plan=PL().filter(b=>b.id!=l.id);const s=SER().find(x=>x.id==l.sid);if(s)s.skip=[...(s.skip||[]),l.od]}
+ lfClose();save();render()}
+
+/* ---- siatka tygodnia dla kalendarzy życia ---- */
+let lfw=0;
+function lfClick(ev,d,a,cal){if(!ev.target.classList.contains('dcol'))return;const y=ev.offsetY,m=Math.round((a*60+y/HH*60)/30)*30,t=hm(Math.min(m,23*60));
+ if(cal=='study')newEv(d);else lfOpen(cal,d,t)}
+function lfEvOpen(e){if(e.cal=='study')openDm(e.key,e.d);else lfEdit(e.key,e.d)}
+let LFEV={};
+function lifeGrid(ws,cals,o={}){const days=[...Array(7)].map((_,i)=>addD(ws,i)),all=evs(ws,addD(ws,6),'*').filter(e=>cals.includes(e.cal));
+ const color=e=>o.mono?CAL[e.cal].c:(e.cal=='study'?CAL.study.c:tyOf(e)[1]),label=e=>e.cal=='study'?ttl(e):(e.n||tyOf(e)[0]);
+ LFEV={};all.forEach(e=>LFEV[e.cal+'|'+e.key+'|'+e.d]=e);
+ let a=7,b=21;all.forEach(e=>{a=Math.min(a,Math.floor(t2m(e.t)/60));b=Math.max(b,Math.min(24,Math.ceil((t2m(e.t)+e.m)/60)))});
+ const hrs=[...Array(b-a)].map((_,i)=>`<span style="top:${i*HH}px">${pad(a+i)}:00</span>`).join(''),td=today(),now=nowM(),dc=o.cal||(cals.length==1?cals[0]:'me');
+ const cols=days.map((d,i)=>{const items=lanes(all.filter(e=>e.d==d).map(ev=>({ev,s:t2m(ev.t),e:Math.min(t2m(ev.t)+ev.m,1440)})));
+  const head=`<div class="dh ${d==td?'today':''}"><small>${WD[i]}</small><b>${pd(d).getDate()}</b></div>`;
+  const evh=items.map(({ev,s,e,c,n})=>{const dn=evDone(ev),col=color(ev);
+   return`<div class="gev" style="--sc:${col};top:${(s-a*60)/60*HH}px;height:${Math.max((e-s)/60*HH-2,20)}px;left:calc(${c/n*100}% + 1px);width:calc(${100/n}% - 3px);padding-right:22px;${dn?'opacity:.6;':''}cursor:pointer" onclick="event.stopPropagation();lfEvOpen(LFEV['${ev.cal}|${ev.key}|${ev.d}'])"><b>${ev.t}</b> ${esc(label(ev))}<span onclick="event.stopPropagation();${ev.cal=='study'?`markDone('${ev.key}','${ev.d}')`:`lfToggle('${ev.key}','${ev.d}')`}" title="Zaznacz jako zrobione" style="pointer-events:auto;position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid ${col};${dn?`background:${col};color:#fff;`:''}font-size:11px;line-height:14px;text-align:center;cursor:pointer">${dn?'✓':''}</span></div>`}).join('');
+  const nl=d==td&&now>=a*60&&now<=b*60?`<div class="gnow" style="top:${(now-a*60)/60*HH}px"></div>`:'';
+  return{head,body:`<div class="dcol" onclick="lfClick(event,'${d}',${a},'${dc}')" style="height:${(b-a)*HH}px">${evh}${nl}</div>`}});
+ const mob=days.map((d,i)=>{const L=all.filter(e=>e.d==d);return`<div class="lgd ${d==td?'today':''}"><div class="lgh"><b>${DAYS[i]}</b> <span class="mu">${pd(d).getDate()} ${MON[pd(d).getMonth()].slice(0,3)}</span></div>${L.map(e=>`<div class="evrow" style="--sc:${color(e)};opacity:${evDone(e)?.6:1}" onclick="lfEvOpen(LFEV['${e.cal}|${e.key}|${e.d}'])"><span class="mu">${e.t}</span><span><b>${esc(label(e))}</b> ${e.cal!='study'&&cals.length>1?`<span class="mu">· ${CAL[e.cal].n}</span>`:''}</span><span class="mu">${fmt(e.m)}</span></div>`).join('')||'<div class="mu" style="font-size:12px;padding:2px 0 6px">—</div>'}</div>`}).join('');
+ return`<div class="cal lgdesk" style="--hh:${HH}px"><div class="dh"></div>${cols.map(c=>c.head).join('')}<div class="tcol" style="height:${(b-a)*HH}px">${hrs}</div>${cols.map(c=>c.body).join('')}</div><div class="lgm">${mob}</div>`}
+
+/* ---- wykres liniowy (SVG) ---- */
+function lfLine(series,o={}){const all=series.flatMap(s=>s.pts);if(!all.length)return'<div class="mu" style="padding:14px 0">Brak danych do wykresu.</div>';
+ const W=620,H=o.h||200,L=40,R=12,T=12,B=26,tm=d=>pd(d).getTime(),t0=Math.min(...all.map(p=>tm(p.x))),t1=Math.max(...all.map(p=>tm(p.x)));
+ let lo=Math.min(...all.map(p=>p.y)),hi=Math.max(...all.map(p=>p.y));if(o.lo!=null)lo=Math.min(lo,o.lo);if(o.hi!=null)hi=Math.max(hi,o.hi);if(hi==lo){hi+=1;lo-=1}
+ const pd_=(hi-lo)*.12;lo-=pd_;hi+=pd_;if(o.int){lo=Math.floor(lo);hi=Math.ceil(hi)}
+ const X=x=>L+(t1==t0?(W-L-R)/2:(tm(x)-t0)/(t1-t0)*(W-L-R)),Y=y=>T+(1-(y-lo)/(hi-lo))*(H-T-B),fy=o.fy||(v=>Math.round(v*10)/10);
+ const ticks=[0,1,2,3].map(i=>lo+(hi-lo)*i/3).map(v=>o.int?Math.round(v):v);
+ const grid=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--mu)" font-size="11">${esc(fy(v))}</text>`).join('');
+ const xl=[...new Set(all.map(p=>p.x))].sort(),xs=xl.length>1?[xl[0],xl[xl.length-1]]:xl;
+ const xt=xs.map((x,i)=>`<text x="${X(x)}" y="${H-6}" text-anchor="${xs.length>1?(i?'end':'start'):'middle'}" fill="var(--mu)" font-size="11">${dShort(x)}</text>`).join('');
+ const lines=series.map(s=>{const p=[...s.pts].sort((a,b)=>a.x<b.x?-1:1),path=p.map((q,i)=>(i?'L':'M')+X(q.x).toFixed(1)+' '+Y(q.y).toFixed(1)).join(' ');
+  return`<path d="${path}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round" ${s.dash?'stroke-dasharray="5 4"':''}/>`+p.map(q=>`<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="3.4" fill="${s.c}"><title>${dShort(q.x)} · ${esc(q.l||fy(q.y))}</title></circle>`).join('')}).join('');
+ const leg=series.length>1?`<div class="f" style="gap:14px;margin-top:4px;font-size:12px;color:var(--mu)">${series.map(s=>`<span><i style="display:inline-block;width:14px;height:3px;background:${s.c};border-radius:2px;vertical-align:middle;margin-right:5px"></i>${esc(s.name)}</span>`).join('')}</div>`:'';
+ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img">${grid}${xt}${lines}</svg>${leg}`}
+
+/* ---- dzisiejsze zadania i postęp ---- */
+const SUPP=()=>LF.ref('hl','',{supp:[],scale:'font'});
+const suppLog=m=>LF.ref('supp',m,{});
+function suppDue(d){return(SUPP().supp||[]).filter(s=>(s.dows||[0,1,2,3,4,5,6]).includes(dowOf(d)))}
+const suppTaken=(d,id)=>((LF.get('supp',mOf(d),{})[d])||[]).includes(id);
+function suppToggle(d,id){const L=suppLog(mOf(d)),a=L[d]||[];L[d]=a.includes(id)?a.filter(x=>x!=id):[...a,id];if(!L[d].length)delete L[d];save();render()}
+function lfToday(){const d=today(),ev=evs(d,d,'*').filter(e=>e.kind!='tutor'),su=suppDue(d);
+ const done=ev.filter(evDone).length+su.filter(s=>suppTaken(d,s.id)).length,total=ev.length+su.length;return{done,total,pct:total?Math.round(done/total*100):0}}
+function ringHtml(){const t=lfToday(),r=46,c=2*Math.PI*r,col=t.pct==100?'var(--gr)':'var(--ac)';
+ return`<div class="card ringc"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*t.pct/100} ${c}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">${t.total?t.pct+'%':'—'}</text></svg>
+ <div><h3 style="margin:0 0 4px">Dziś zrobione</h3><div class="mu">${t.total?`${t.done} z ${t.total} zadań`:'Brak zadań na dziś'}</div><div class="mu" style="font-size:12px;margin-top:2px">nauka · treningi · pies · suplementy</div></div></div>`}
+function suppCard(){const d=today(),L=suppDue(d);
+ if(!(SUPP().supp||[]).length)return`<div class="card"><h3>Suplementy i leki</h3><div class="mu">Nic nie skonfigurowano.</div><button style="margin-top:8px" onclick="go('health');hseg='supp';render()">Skonfiguruj</button></div>`;
+ return`<div class="card"><h3>Suplementy i leki</h3>${L.length?L.map(s=>{const k=suppTaken(d,s.id);return`<label class="chk sup ${k?'on':''}"><input type="checkbox" ${k?'checked':''} onchange="suppToggle('${d}','${s.id}')"><span><b>${esc(s.n)}</b>${s.dose?' <span class="mu">· '+esc(s.dose)+'</span>':''}${s.slot?' <span class="mu">· '+esc(s.slot)+'</span>':''}</span></label>`}).join(''):'<div class="mu">Na dziś nic nie trzeba brać.</div>'}</div>`}
+function miniCards(){let h='';
+ if(typeof FIN!='undefined'&&FIN.configured())h+=FIN.mini();
+ if(typeof DOG!='undefined')h+=DOG.mini();
+ return h}
+
+/* ---- pulpit: połączony kalendarz ---- */
+function homeCal(){const ws=addD(wsOf(today()),lfw*7),C=LFC(),F=C.filt||{study:1,me:1,dog:1},on=Object.keys(CAL).filter(k=>F[k]!==0);
+ return`<div class="card homecal"><div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Tydzień · ${pd(ws).getDate()} ${MON[pd(ws).getMonth()].slice(0,3)} – ${pd(addD(ws,6)).getDate()} ${MON[pd(addD(ws,6)).getMonth()].slice(0,3)}</h3>
+ <div class="f"><button onclick="lfw--;render()">←</button><button onclick="lfw=0;render()">Dziś</button><button onclick="lfw++;render()">→</button></div></div>
+ <div class="chips" style="margin-bottom:10px">${Object.entries(CAL).map(([k,v])=>`<button class="fchip ${F[k]===0?'':'on'}" style="--sc:${v.c}" onclick="lfFilt('${k}')"><i></i>${v.n}</button>`).join('')}<span class="sp"></span>
+ <button onclick="newEv('${today()}')">+ Nauka</button><button onclick="lfOpen('me','${today()}')">+ Trening</button><button onclick="lfOpen('dog','${today()}')">+ Pies</button></div>
+ ${on.length?lifeGrid(ws,on,{mono:true,cal:'me'}):'<div class="mu">Włącz przynajmniej jeden kalendarz.</div>'}</div>`}
+function lfFilt(k){const C=LFC();C.filt=C.filt||{study:1,me:1,dog:1};C.filt[k]=C.filt[k]===0?1:0;save();render()}
+
+{const b=dash;dash=function(){const h=b.apply(this,arguments),i=h.indexOf('<div class="dgrid'),blk=`<div class="lfcards">${ringHtml()}${suppCard()}${miniCards()}</div>${homeCal()}`;
+ return i<0?h+blk:h.slice(0,i)+blk+h.slice(i)}}
+
+/* ---- zakładki ---- */
+TABS.splice(3,0,['fin','Finanse','＄'],['health','Zdrowie','♡'],['dog','Pies','🐾']);
