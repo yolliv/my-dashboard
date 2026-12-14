@@ -72,8 +72,19 @@ function lfDel(){lfRead();const l=led;if(!l||!l.key)return;
 
 /* ---- siatka tygodnia dla kalendarzy życia ---- */
 let lfw=0;
-function lfClick(ev,d,a,cal,hh){if(!ev.target.classList.contains('dcol'))return;const y=ev.offsetY,m=Math.round((a*60+y/(hh||HH)*60)/30)*30,t=hm(Math.min(m,23*60));
- if(cal=='study')newEv(d);else lfOpen(cal,d,t)}
+let lsel=null;
+const lsM=(s,y)=>Math.round((s.a*60+y/s.hh*60)/15)*15;
+function lsStart(ev,d,a,cal,hh){if(ev.button!==0||ev.target!==ev.currentTarget)return;const col=ev.currentTarget,r=col.getBoundingClientRect(),y=ev.clientY-r.top;
+ lsel={d,a,cal,hh,col,top:r.top,h:col.clientHeight,y0:y,y1:y,moved:false,el:null};ev.preventDefault()}
+document.addEventListener('mousemove',e=>{const s=lsel;if(!s)return;s.y1=Math.max(0,Math.min(e.clientY-s.top,s.h));
+ if(!s.moved&&Math.abs(s.y1-s.y0)<6)return;s.moved=true;
+ if(!s.el){s.el=document.createElement('div');s.el.className='gsel';s.col.appendChild(s.el)}
+ const st=lsM(s,Math.min(s.y0,s.y1)),en=Math.max(lsM(s,Math.max(s.y0,s.y1)),st+15);
+ s.el.style.top=((st-s.a*60)/60*s.hh)+'px';s.el.style.height=((en-st)/60*s.hh)+'px';s.el.textContent=hm(st)+'–'+hm(en)+' · '+fmt(en-st)});
+document.addEventListener('mouseup',()=>{const s=lsel;if(!s)return;lsel=null;if(s.el)s.el.remove();
+ if(!s.moved){const t=hm(Math.min(Math.round((s.a*60+s.y0/s.hh*60)/30)*30,1380));if(s.cal=='study')newEv(s.d,t);else lfOpen(s.cal,s.d,t);return}
+ const st=Math.min(lsM(s,Math.min(s.y0,s.y1)),1425),en=Math.max(lsM(s,Math.max(s.y0,s.y1)),st+15);
+ if(s.cal=='study'){newEv(s.d,hm(st));medit.m=en-st;render()}else{lfOpen(s.cal,s.d,hm(st));led.m=Math.min(en-st,1440-st);lfEdRender()}});
 function lfEvOpen(e){if(e.cal=='study')openDm(e.key,e.d);else lfEdit(e.key,e.d)}
 let LFEV={};
 function lifeGrid(ws,cals,o={}){const HH=o.hh||window.HHD,days=[...Array(7)].map((_,i)=>addD(ws,i)),all=evs(ws,addD(ws,6),'*').filter(e=>cals.includes(e.cal));
@@ -86,7 +97,7 @@ function lifeGrid(ws,cals,o={}){const HH=o.hh||window.HHD,days=[...Array(7)].map
   const evh=items.map(({ev,s,e,c,n})=>{const dn=evDone(ev),col=color(ev);
    return`<div class="gev" style="--sc:${col};top:${(s-a*60)/60*HH}px;height:${Math.max((e-s)/60*HH-2,20)}px;left:calc(${c/n*100}% + 1px);width:calc(${100/n}% - 3px);padding-right:22px;${dn?'opacity:.6;':''}cursor:pointer" onclick="event.stopPropagation();lfEvOpen(LFEV['${ev.cal}|${ev.key}|${ev.d}'])"><b>${ev.t}</b> ${esc(label(ev))}<span onclick="event.stopPropagation();${ev.cal=='study'?`markDone('${ev.key}','${ev.d}')`:`lfToggle('${ev.key}','${ev.d}')`}" title="Zaznacz jako zrobione" style="pointer-events:auto;position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid ${col};${dn?`background:${col};color:#fff;`:''}font-size:11px;line-height:14px;text-align:center;cursor:pointer">${dn?'✓':''}</span></div>`}).join('');
   const nl=d==td&&now>=a*60&&now<=b*60?`<div class="gnow" style="top:${(now-a*60)/60*HH}px"></div>`:'';
-  return{head,body:`<div class="dcol" onclick="lfClick(event,'${d}',${a},'${dc}',${HH})" style="height:${(b-a)*HH}px">${evh}${nl}</div>`}});
+  return{head,body:`<div class="dcol" onmousedown="lsStart(event,'${d}',${a},'${dc}',${HH})" style="height:${(b-a)*HH}px">${evh}${nl}</div>`}});
  const mob=days.map((d,i)=>{const L=all.filter(e=>e.d==d);return`<div class="lgd ${d==td?'today':''}"><div class="lgh"><b>${DAYS[i]}</b> <span class="mu">${pd(d).getDate()} ${MON[pd(d).getMonth()].slice(0,3)}</span></div>${L.map(e=>`<div class="evrow" style="--sc:${color(e)};opacity:${evDone(e)?.6:1}" onclick="lfEvOpen(LFEV['${e.cal}|${e.key}|${e.d}'])"><span class="mu">${e.t}</span><span><b>${esc(label(e))}</b> ${e.cal!='study'&&cals.length>1?`<span class="mu">· ${CAL[e.cal].n}</span>`:''}</span><span class="mu">${fmt(e.m)}</span></div>`).join('')||'<div class="mu" style="font-size:12px;padding:2px 0 6px">—</div>'}</div>`}).join('');
  return`<div class="cal lgdesk" style="--hh:${HH}px"><div class="dh"></div>${cols.map(c=>c.head).join('')}<div class="tcol" style="height:${(b-a)*HH}px">${hrs}</div>${cols.map(c=>c.body).join('')}</div><div class="lgm">${mob}</div>`}
 
