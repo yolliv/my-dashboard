@@ -17,7 +17,25 @@ const CAL={study:{n:'Nauka',c:'#9DC6E8'},me:{n:'Ja',c:'#A6D2B2'},dog:{n:'Pies',c
 const TYPES={
  me:{str:['Trening siłowy','#E69DA3'],climb:['Wspinaczka','#9DC6E8'],cardio:['Bieg / cardio','#E8D795'],oth:['Inne','#A6D2B2']},
  dog:{frisbee:['Frisbee','#9DC6E8'],agility:['Agility','#E9B58C'],obed:['Obedience','#E5A9C9'],sheep:['Owce','#A6D2B2'],fit:['Fitness','#E8D795'],oth:['Inny trening','#b8b8c4'],walk:['Dłuższy spacer','#8fd0c4'],int:['Interwały','#E69DA3'],vet:['Weterynarz','#d98a8a']}};
-const tyOf=e=>(TYPES[e.cal]||{})[e.kind]||[e.kind||'?','#b8b8c4'];
+/* własne rodzaje jednostek: S['lf:types'] {dog:{ov:{id:{n,c}},add:[{id,n,c}]},me:{...}}; wbudowane można edytować (nazwa, kolor), nie usuwać */
+const TYPES0=JSON.parse(JSON.stringify(TYPES));
+function applyTypes(){const C=S['lf:types']||{};['me','dog'].forEach(cal=>{const T=TYPES[cal],cf=C[cal]||{ov:{},add:[]};Object.keys(T).forEach(k=>delete T[k]);
+ Object.entries(TYPES0[cal]).forEach(([k,v])=>{const o=(cf.ov||{})[k];T[k]=[o&&o.n?o.n:v[0],o&&o.c?o.c:v[1]]});(cf.add||[]).forEach(a=>{T[a.id]=[a.n,a.c]})})}
+applyTypes();
+let tys=null;
+function tyOpen(cal){const cf=((S['lf:types']||{})[cal])||{ov:{},add:[]};tys={cal,rows:Object.entries(TYPES0[cal]).map(([k,v])=>({id:k,n:(TYPES[cal][k]||v)[0],c:(TYPES[cal][k]||v)[1],built:1})).concat((cf.add||[]).map(a=>({id:a.id,n:a.n,c:a.c})))};tyRender()}
+function tyRead(){if(!tys||!document.getElementById('ty_0'))return;tys.rows.forEach((r,i)=>{r.n=gv('ty_'+i);r.c=gv('tc_'+i)||r.c})}
+function tyRender(){lfModal(`<h3 style="margin-top:0">Rodzaje jednostek · ${CAL[tys.cal].n}</h3><div class="mu" style="margin-bottom:10px;font-size:12px">Zmień nazwy i kolory albo dodaj własne rodzaje.${tys.cal=='me'?' Rodzaj „Wspinaczka” zachowuje pola na boulderów niezależnie od nazwy.':''}</div>
+ ${tys.rows.map((r,i)=>`<div class="f" style="align-items:center;margin-bottom:6px"><input type="color" id="tc_${i}" value="${r.c}" style="width:38px;padding:0;height:32px"><input type="text" id="ty_${i}" value="${esc(r.n)}" style="flex:1" ${r.id=='_'?'':''}>${r.built?'<span class="mu" style="font-size:11px;width:54px">wbudowany</span>':`<button onclick="tyRead();tyDel(${i})" title="Usuń">✕</button>`}</div>`).join('')}
+ <button onclick="tyRead();tys.rows.push({id:'u'+uid(),n:'',c:'#9DC6E8'});tyRender()">+ Dodaj własny rodzaj</button>
+ <div class="f" style="margin-top:14px"><span class="sp"></span><button class="pr" onclick="tySave()">Zapisz</button></div>`)}
+function tyDel(i){const r=tys.rows[i];if(!confirm('Usunąć rodzaj „'+(r.n||'bez nazwy')+'”? Jednostki tego rodzaju zostaną zamienione na „Inne”.'))return;tys.rows.splice(i,1);tyRender()}
+function tySave(){tyRead();const cal=tys.cal,C=S['lf:types']=S['lf:types']||{},old=((C[cal]||{}).add||[]).map(a=>a.id),ov={},add=[];
+ tys.rows.forEach(r=>{const n=r.n.trim();if(r.built){if(n&&(n!=TYPES0[cal][r.id][0]||r.c!=TYPES0[cal][r.id][1]))ov[r.id]={n,c:r.c}}else if(n)add.push({id:r.id,n,c:r.c})});
+ const keep=add.map(a=>a.id),gone=old.filter(id=>!keep.includes(id));
+ if(gone.length){PL().forEach(b=>{if(b.cal==cal&&gone.includes(b.kind))b.kind='oth'});SER().forEach(s=>{if(s.cal==cal&&gone.includes(s.kind))s.kind='oth'})}
+ C[cal]={ov,add};applyTypes();lfClose();save();render()}
+const tyOf=e=>(TYPES[e.cal]||{})[e.kind]||['Inne','#b8b8c4'];
 
 /* ---- zrobione (kalendarze Ja / Pies) ---- */
 const lfDoneMap=d=>LF.ref('done',mOf(d),{});
@@ -200,3 +218,5 @@ function homeLayout(c){const d=c.d,nx=c.exT[0]||c.exN[0];
  <div class="f quick"><select id="qs">${[...SUBJ.map(x=>[x[0],x[1]]),['lek','Lektury']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="pr" onclick="quick()">▶ Szybka sesja</button></div></div>
  <div class="hstrip ga-ti">${exC}${suppCard()}<div class="tile ringt">${ringMini()}</div></div>
  <div class="ga-ca">${isWeekend()&&typeof wsBanner=='function'?wsBanner():''}${homeCal()}</div><div class="hday ga-dy"><div class="tl" style="margin-bottom:8px">Plan dnia</div>${lt}${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}
+
+{const b=render;render=function(){applyTypes();return b.apply(this,arguments)}}

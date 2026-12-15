@@ -27,7 +27,7 @@ function hTrain(){const ws=addD(wsOf(today()),hw*7),L=evs(addD(today(),-90),toda
  const legend=`<div class="chips" style="margin-top:10px">${Object.entries(TYPES.me).map(([k,v])=>`<span class="pill" style="border-color:${v[1]}"><i class="dot" style="background:${v[1]}"></i> ${v[0]}</span>`).join('')}</div>`;
  return`<div class="row planhead" style="margin-top:0">${nav}</div><div class="cols2"><div><div class="card">${lifeGrid(ws,['me'],{cal:'me'})}${legend}</div>
  <div class="card"><h3>Ostatnie treningi siłowe</h3>${L.length?L.map(e=>`<div class="row sd txr" onclick="lfEdit('${e.key}','${e.d}')" style="cursor:pointer"><span><b>${esc(e.n||'Trening siłowy')}</b>${evNote(e)?`<br><span class="mu">${esc(evNote(e)).replace(/\n/g,'<br>')}</span>`:''}</span><span class="mu">${dlab(e.d)}</span></div>`).join(''):'<div class="mu">Brak. Dodaj trening rodzaju „Trening siłowy” — wpisz nazwę i opcjonalnie notatkę.</div>'}</div></div>
- <div>${weekCard('me',ws,SUPP().tgt||{})}<button onclick="meTgt()" style="margin-bottom:12px">Ustaw cele tygodniowe</button>${climbStats()}</div></div>`}
+ <div>${weekCard('me',ws,SUPP().tgt||{})}<div class="f" style="margin-bottom:12px"><button onclick="meTgt()">Ustaw cele tygodniowe</button><button onclick="tyOpen('me')">Rodzaje jednostek</button></div>${climbStats()}</div></div>`}
 
 /* ---- wspinaczka ---- */
 function climbStats(){const L=CL.all(),tr=CL.trend(),td=today(),d30=addD(td,-30),d60=addD(td,-60);
