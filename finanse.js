@@ -8,7 +8,7 @@ const FIN={
  configured(){return FIN.d().cfg.length>0},
  start(){const c=FIN.d().cfg.map(x=>x.from).sort();return c.length?c[0]:mOf(today())},
  /* wiersze od pierwszego miesiąca konfiguracji do m (reszta przechodzi na następny miesiąc, może być ujemna) */
- chain(m){const st=FIN.start(),rows=[];let carry=0,k=st>m?m:st;
+ chain(m){const st=FIN.start(),rows=[];let carry=FIN.d().start||0,k=st>m?m:st;
   for(let i=0;i<240&&k<=m;i++,k=addM(k,1)){const c=FIN.cfgFor(k),T=FIN.inM(k),extra=T.filter(t=>t.t=='inc').reduce((a,t)=>a+t.a,0),spent=T.filter(t=>t.t=='exp').reduce((a,t)=>a+t.a,0),
    budget=c?c.inc-c.goal:0,avail=budget+extra+carry,left=avail-spent;
    rows.push({m:k,inc:c?c.inc:0,goal:c?c.goal:0,budget,extra,carry,avail,spent,left});carry=left}
@@ -29,7 +29,7 @@ function finV(){const f=FIN.d(),r=FIN.row(fm),s=FIN.st(r),cur=fm==mOf(today()),T
  const pct=r.avail>0?Math.min(100,r.spent/r.avail*100):(r.spent>0?100:0);
  const stat=`<div class="card finc fin-${s}"><div class="row" style="align-items:flex-end;gap:12px;flex-wrap:wrap"><div><div class="mu">Zostało w tym miesiącu</div><div class="finbig st-${s}">${money(r.left)}</div></div><div class="mu" style="text-align:right">Wydano <b>${money(r.spent)}</b><br>z dostępnych <b>${money(r.avail)}</b></div></div>
   <div class="bar fb-${s}" style="height:12px;margin:12px 0 8px"><i style="width:${pct}%"></i></div>
-  <div class="finsum"><span>Dochód ${money(r.inc)}</span><span>− odkładane ${money(r.goal)}</span><span>= budżet ${money(r.budget)}</span>${r.extra?`<span>+ dodatkowe wpływy ${money(r.extra)}</span>`:''}${r.carry?`<span>${r.carry>0?'+ przeniesione':'− niedobór z poprzedniego'} ${money(Math.abs(r.carry))}</span>`:''}</div>
+  <div class="finsum"><span>Dochód ${money(r.inc)}</span><span>− odkładane ${money(r.goal)}</span><span>= budżet ${money(r.budget)}</span>${r.extra?`<span>+ dodatkowe wpływy ${money(r.extra)}</span>`:''}${r.carry?`<span>${r.m==FIN.start()&&FIN.d().start?'+ kwota początkowa':r.carry>0?'+ przeniesione':'− niedobór z poprzedniego'} ${money(Math.abs(r.carry))}</span>`:''}</div>
   ${hint?`<div style="margin-top:8px">${hint}</div>`:''}${r.left>0&&!cur&&fm<mOf(today())?`<div class="mu" style="margin-top:6px">Ta kwota przeszła na następny miesiąc.</div>`:''}</div>`;
  const form=`<div class="card"><h3>Dodaj wpis</h3><div class="chips" style="margin-bottom:10px"><button class="${finT=='exp'?'on':''}" onclick="finT='exp';render()">Wydatek</button><button class="${finT=='inc'?'on':''}" onclick="finT='inc';render()">Zarobek / wpływ</button></div>
   <div class="f"><label>Kwota (zł)<input type="text" id="fa" size="9" inputmode="decimal" placeholder="0,00" onkeydown="if(event.key=='Enter')finAdd()"></label><label>Data<input type="date" id="fd" value="${cur?today():fm+'-01'}"></label><label style="flex:1;min-width:140px">Podpis<input type="text" id="fn" placeholder="np. zakupy, korepetycje" onkeydown="if(event.key=='Enter')finAdd()"></label><button class="pr" onclick="finAdd()">Dodaj</button></div></div>`;
@@ -56,13 +56,14 @@ function finCfg(){const f=FIN.d(),c=FIN.cfgFor(mOf(today()))||{inc:'',goal:''};
  lfModal(`<h3 style="margin-top:0">Ustawienia budżetu</h3><div class="f" style="flex-direction:column;align-items:stretch;gap:10px">
  <label>Miesięczna kwota, którą dostajesz (zł)<input type="text" id="fc_i" value="${c.inc===''?'':String(c.inc).replace('.',',')}" inputmode="decimal"></label>
  <label>Ile chcesz odkładać co miesiąc (zł)<input type="text" id="fc_g" value="${c.goal===''?'':String(c.goal).replace('.',',')}" inputmode="decimal"></label>
+ <label>Kwota początkowa — to, co masz już na starcie (zł, opcjonalnie)<input type="text" id="fc_s" value="${f.start?String(f.start).replace('.',','):''}" inputmode="decimal"></label>
  <label>Obowiązuje od miesiąca<input type="month" id="fc_f" value="${FIN.configured()?mOf(today()):mOf(today())}"></label>
  <div class="mu" style="font-size:12px">Zmiana działa od wskazanego miesiąca; wcześniejsze miesiące zostają tak, jak były. Budżet = dochód − odkładane.</div>
  <div class="f"><label>Czerwony od (% wydanych)<input type="text" id="fc_r" size="4" value="${f.red}"></label><label>Żółty od (%)<input type="text" id="fc_a" size="4" value="${f.amb}"></label></div></div>
  <div class="f" style="margin-top:14px"><span class="sp"></span><button class="pr" onclick="finCfgSave()">Zapisz</button></div>`)}
 function finCfgSave(){const i=num(gv('fc_i')),g=num(gv('fc_g')),fr=gv('fc_f'),r=parseInt(gv('fc_r')),a=parseInt(gv('fc_a'));
  if(!(i>=0)||!(g>=0)||!fr){toast('Podaj kwotę dochodu, kwotę do odłożenia i miesiąc');return}
- const f=FIN.d();f.cfg=f.cfg.filter(x=>x.from!=fr);f.cfg.push({from:fr,inc:i,goal:g});f.cfg.sort((x,y)=>x.from<y.from?-1:1);
+ const f=FIN.d(),sv=num(gv('fc_s'));f.start=sv>0?Math.round(sv*100)/100:0;f.cfg=f.cfg.filter(x=>x.from!=fr);f.cfg.push({from:fr,inc:i,goal:g});f.cfg.sort((x,y)=>x.from<y.from?-1:1);
  if(r>0&&r<=200)f.red=r;if(a>0&&a<=200)f.amb=Math.min(a,f.red);lfClose();save();render()}
 
 /* ---- długi ---- */
