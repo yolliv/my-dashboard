@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>my-dashboard</title>
-<!-- wersja 34: kwota początkowa w finansach. wersja 33: dowód psa, zakładka z imieniem, własne rodzaje jednostek. wersja 32: podsumowanie tygodnia. wersja 31: zaległe tylko z bieżącego tygodnia. wersja 30: zaległe bloki (nie liczą się do planu) i pole Zrobione w edytorze. wersja 29: cele tygodniowe treningów. wersja 28: nowa nazwa projektu: my-dashboard. wersja 27: nowa ikonka strony (pająk). wersja 26: zaznaczanie przedziału godzin myszką w kalendarzach Ja/Pies/pulpit. wersja 25: Zdrowie: treningi i wspinaczka w jednej sekcji, statystyki obok kalendarza, wykres jednostek psa. wersja 24: Pies jako osobna kategoria. wersja 23: pulpit bez ramek, plan dnia z boku. wersja 22: pulpit z kafelkami. wersja 21: kółko postępu po prawej w rzędzie kart. wersja 20: nawigacja Szkoła / Finanse / Zdrowie (Pies w Zdrowiu) i kompaktowy pulpit. wersja 19: moduły Finanse, Pies, Zdrowie (zycie.js, finanse.js, pies.js, zdrowie.js) i pulpit z kalendarzem tygodnia, wykresem zadań i suplementami. wersja 18: ikonka strony (favicon) w katalogu ikony/. wersja 17: polecane tematy w planie tygodnia (polecane.js). wersja 16: notatki jako bloki (uchwyt, przeciąganie, kolumny) i nowe kolory. wersja 15: przycisk Notatki także w przedmiotach ze stałą listą. wersja 14: stała podstawa dla matematyki, polskiego, angielskiego (rozszerzony) i chemii (rozszerzona) — podstawa.js. wersja 13: stała lista tematów (biologia). wersja 12: dodano naprawa.js (naprawa listy tematów: brakujące tematy, „co musisz umieć”, odniesienia do źródeł). wersja 11: przywracanie usuniętych działów, kosz i ostrzeżenia o niespójności z podstawą programową. Wymaga plików: index.html, style.css, config.js, script.js, lektury.js, notatki.js, planner.js, sync.js -->
+<!-- wersja 35: edycja kwoty początkowej jednym kliknięciem. wersja 34: kwota początkowa w finansach. wersja 33: dowód psa, zakładka z imieniem, własne rodzaje jednostek. wersja 32: podsumowanie tygodnia. wersja 31: zaległe tylko z bieżącego tygodnia. wersja 30: zaległe bloki (nie liczą się do planu) i pole Zrobione w edytorze. wersja 29: cele tygodniowe treningów. wersja 28: nowa nazwa projektu: my-dashboard. wersja 27: nowa ikonka strony (pająk). wersja 26: zaznaczanie przedziału godzin myszką w kalendarzach Ja/Pies/pulpit. wersja 25: Zdrowie: treningi i wspinaczka w jednej sekcji, statystyki obok kalendarza, wykres jednostek psa. wersja 24: Pies jako osobna kategoria. wersja 23: pulpit bez ramek, plan dnia z boku. wersja 22: pulpit z kafelkami. wersja 21: kółko postępu po prawej w rzędzie kart. wersja 20: nawigacja Szkoła / Finanse / Zdrowie (Pies w Zdrowiu) i kompaktowy pulpit. wersja 19: moduły Finanse, Pies, Zdrowie (zycie.js, finanse.js, pies.js, zdrowie.js) i pulpit z kalendarzem tygodnia, wykresem zadań i suplementami. wersja 18: ikonka strony (favicon) w katalogu ikony/. wersja 17: polecane tematy w planie tygodnia (polecane.js). wersja 16: notatki jako bloki (uchwyt, przeciąganie, kolumny) i nowe kolory. wersja 15: przycisk Notatki także w przedmiotach ze stałą listą. wersja 14: stała podstawa dla matematyki, polskiego, angielskiego (rozszerzony) i chemii (rozszerzona) — podstawa.js. wersja 13: stała lista tematów (biologia). wersja 12: dodano naprawa.js (naprawa listy tematów: brakujące tematy, „co musisz umieć”, odniesienia do źródeł). wersja 11: przywracanie usuniętych działów, kosz i ostrzeżenia o niespójności z podstawą programową. Wymaga plików: index.html, style.css, config.js, script.js, lektury.js, notatki.js, planner.js, sync.js -->
 <!-- ikonka w kartach przeglądarki i na ekranie głównym telefonu -->
-<link rel="icon" href="ikony/favicon.png?v=34" type="image/png" sizes="256x256">
-<link rel="icon" href="ikony/favicon-32.png?v=34" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="ikony/apple-touch-icon.png?v=34">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="icon" href="ikony/favicon.png?v=35" type="image/png" sizes="256x256">
+<link rel="icon" href="ikony/favicon-32.png?v=35" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="ikony/apple-touch-icon.png?v=35">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="config.js?v=34"></script>
+<script src="config.js?v=35"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="script.js?v=34"></script>
-<script src="lektury.js?v=34"></script>
-<script src="notatki.js?v=34"></script>
-<script src="podstawa.js?v=34"></script>
-<script src="naprawa.js?v=34"></script>
-<script src="planner.js?v=34"></script>
-<script src="polecane.js?v=34"></script>
-<script src="zycie.js?v=34"></script>
-<script src="finanse.js?v=34"></script>
-<script src="pies.js?v=34"></script>
-<script src="zdrowie.js?v=34"></script>
-<script src="podsumowanie.js?v=34"></script>
-<script src="sync.js?v=34"></script>
+<script src="script.js?v=35"></script>
+<script src="lektury.js?v=35"></script>
+<script src="notatki.js?v=35"></script>
+<script src="podstawa.js?v=35"></script>
+<script src="naprawa.js?v=35"></script>
+<script src="planner.js?v=35"></script>
+<script src="polecane.js?v=35"></script>
+<script src="zycie.js?v=35"></script>
+<script src="finanse.js?v=35"></script>
+<script src="pies.js?v=35"></script>
+<script src="zdrowie.js?v=35"></script>
+<script src="podsumowanie.js?v=35"></script>
+<script src="sync.js?v=35"></script>
 </body>
 </html>
