@@ -108,13 +108,14 @@ document.addEventListener('mouseup',()=>{const r=rz;if(!r)return;rz=null;
  const stop=e=>e.stopPropagation();document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),60);
  if(!r.moved||(r.t==r.t0&&r.m==r.m0)){render();return}
  const e=evs(r.d,r.d,'*').find(x=>x.key==r.key);if(!e){render();return}
+ if(e.kind=='tutor'&&typeof tab!='undefined'&&tab=='dash'&&!confirm('Na pewno zmienić czas stałego bloku korepetycji (ten termin)?')){render();return}
  if(e.src=='blk'){const b=PL().find(x=>x.id==e.id);b.t=hm(r.t);b.m=r.m}
  else{const s=SER().find(x=>x.id==e.id);PL().push({id:'b'+uid(),sid:e.sid,od:e.od,cal:e.cal,kind:e.kind,subj:e.subj,top:e.top,n:e.n,nt:(s&&s.nt)||'',d:r.d,t:hm(r.t),m:r.m})}
  save();render();toast(e.src=='ser'?'Zmieniono tylko to wystąpienie':'Zmieniono czas trwania')});
 let lgD=null;
 function lgDrag(ev,cal,key,d){lgD={cal,key,d,off:ev.offsetY};ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',key)}
 function lgDrop(ev,d,a,hh){ev.preventDefault();const g=lgD;lgD=null;if(!g)return;const y=ev.clientY-ev.currentTarget.getBoundingClientRect().top-g.off;let m=Math.round((a*60+y/hh*60)/15)*15;m=Math.max(0,Math.min(m,1425));
- if(g.cal=='study')return moveEv(g.key,g.d,d,hm(m));
+ if(g.cal=='study'){const e0=evs(g.d,g.d,'*').find(x=>x.key==g.key);if(e0&&e0.kind=='tutor'&&!confirm('Na pewno przenieść stały blok korepetycji?\n'+dlab(g.d)+' '+e0.t+'  →  '+dlab(d)+' '+hm(m)+'\n(zmieni się tylko ten jeden termin)'))return;return moveEv(g.key,g.d,d,hm(m))}
  const e=evs(g.d,g.d,'*').find(x=>x.key==g.key);if(!e)return;
  if(e.src=='blk'){const b=PL().find(x=>x.id==e.id);b.d=d;b.t=hm(m)}
  else{const s=SER().find(x=>x.id==e.id);PL().push({id:'b'+uid(),sid:e.sid,od:e.od,cal:e.cal,kind:e.kind,n:e.n,nt:(s&&s.nt)||'',d,t:hm(m),m:e.m})}
@@ -190,9 +191,9 @@ function miniCards(){let h='';
  return h}
 
 /* ---- pulpit: połączony kalendarz ---- */
-function homeCal(){const ws=addD(wsOf(today()),lfw*7),C=LFC(),F=C.filt||{study:1,me:1,dog:1},on=Object.keys(CAL).filter(k=>F[k]!==0);
+function homeCal(){const ws=addD(wsOf(today()),lfw*7),C=LFC(),W=!!C.wide,F=C.filt||{study:1,me:1,dog:1},on=Object.keys(CAL).filter(k=>F[k]!==0);
  return`<div class="homecal"><div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Tydzień · ${pd(ws).getDate()} ${MON[pd(ws).getMonth()].slice(0,3)} – ${pd(addD(ws,6)).getDate()} ${MON[pd(addD(ws,6)).getMonth()].slice(0,3)}</h3>
- <div class="f"><button onclick="lfw--;render()">←</button><button onclick="lfw=0;render()">Dziś</button><button onclick="lfw++;render()">→</button></div></div>
+ <div class="f"><button onclick="LFC().wide=!LFC().wide;save();render()" title="${W?'Zmniejsz kalendarz':'Powiększ kalendarz na całą szerokość'}">${W?'⤡ Zmniejsz':'⤢ Powiększ'}</button><button onclick="lfw--;render()">←</button><button onclick="lfw=0;render()">Dziś</button><button onclick="lfw++;render()">→</button></div></div>
  <div class="chips" style="margin-bottom:10px">${Object.entries(CAL).map(([k,v])=>`<button class="fchip ${F[k]===0?'':'on'}" style="--sc:${v.c}" onclick="lfFilt('${k}')"><i></i>${v.n}</button>`).join('')}<span class="sp"></span>
  <button onclick="newEv('${today()}')">+ Nauka</button><button onclick="lfOpen('me','${today()}')">+ Trening</button><button onclick="lfOpen('dog','${today()}')">+ Pies</button></div>
  ${on.length?lifeGrid(ws,on,{mono:true,cal:'me',hh:36}):'<div class="mu">Włącz przynajmniej jeden kalendarz.</div>'}</div>`}
@@ -214,7 +215,7 @@ function homeLayout(c){const d=c.d,nx=c.exT[0]||c.exN[0];
  const LT=lateList().reverse();window.LFEV1={};LT.forEach(e=>LFEV1[e.cal+'|'+e.key+'|'+e.d]=e);
  const lt=LT.length?`<div class="hsec"><div class="tl" style="color:#e5737d">Zaległe · ${LT.length}</div>${LT.slice(0,6).map(e=>`<label class="lrow late" style="--sc:#e5737d"><input type="checkbox" onchange="${e.cal=='study'?`markDone('${e.key}','${e.d}')`:`lfToggle('${e.key}','${e.d}')`}"><span class="mu">${dShort(e.d)}</span><b onclick="event.preventDefault();lfEvOpen(LFEV1['${e.cal}|${e.key}|${e.d}'])">${esc(e.cal=='study'?ttl(e):(e.n||tyOf(e)[0]))}</b><span class="mu">${CAL[e.cal].n}</span></label>`).join('')}${LT.length>6?`<div class="mu" style="font-size:12px">…i ${LT.length-6} więcej</div>`:''}<div class="mu" style="font-size:11px">Zaznacz jako zrobione albo przenieś w kalendarzu. Zaległe nie liczą się do planu tygodnia.</div></div>`:'';
  const tu=c.tu.length?`<div class="hsec"><div class="tl">Korepetycje dziś</div>${c.tu.map(e=>`<div class="row sd" style="--sc:${COL[e.subj]}" onclick="openDm('${e.key}','${e.d}')"><span><b>${NAME[e.subj]}</b></span><span>${e.t}–${hm(t2m(e.t)+e.m)}</span></div>`).join('')}</div>`:'';
- return`<div class="hgrid"><div class="dh1 ga-hd"><div style="flex:1;min-width:200px"><h1>${dlab(d)}</h1><div class="mu wkp" onclick="go('plan');pseg='w';render()">Nauka w tym tygodniu: ${fmt(c.st.total)} z ${fmt(c.tg)} · ${c.p}%</div></div>
+ return`<div class="hgrid${LFC().wide?' wide':''}"><div class="dh1 ga-hd"><div style="flex:1;min-width:200px"><h1>${dlab(d)}</h1><div class="mu wkp" onclick="go('plan');pseg='w';render()">Nauka w tym tygodniu: ${fmt(c.st.total)} z ${fmt(c.tg)} · ${c.p}%</div></div>
  <div class="f quick"><select id="qs">${[...SUBJ.map(x=>[x[0],x[1]]),['lek','Lektury']].map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="pr" onclick="quick()">▶ Szybka sesja</button></div></div>
  <div class="hstrip ga-ti">${exC}${suppCard()}<div class="tile ringt">${ringMini()}</div></div>
  <div class="ga-ca">${isWeekend()&&typeof wsBanner=='function'?wsBanner():''}${homeCal()}</div><div class="hday ga-dy"><div class="tl" style="margin-bottom:8px">Plan dnia</div>${lt}${lh}${tu}<div class="dgrid"><section>${c.rail}${c.fr}</section></div></div></div>`}
