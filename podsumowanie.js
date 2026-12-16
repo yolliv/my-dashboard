@@ -30,7 +30,7 @@ function wsHtml(ws){const D=wsData(ws),we=D.we,t=today(),cur=ws==wsOf(t),R=WREV(
  const su=(SUPP().supp||[]).map(s=>{const days=D.per.filter(x=>x.d<=t&&(s.dows||[]).includes(dowOf(x.d)));const tk=days.filter(x=>suppTaken(x.d,s.id)).length;return`<div class="row sd"><span><b>${esc(s.n)}</b></span><span class="dots">${D.per.map(x=>{const due=(s.dows||[]).includes(dowOf(x.d))&&x.d<=t;return`<i class="${due?(suppTaken(x.d,s.id)?'y':'n'):'o'}"></i>`}).join('')}</span><span class="mu">${tk}/${days.length}</span></div>`}).join('');
  const sSu=su?`<div class="wsec"><h4>Suplementy i leki</h4>${su}</div>`:'';
  /* finanse */
- const tx=Object.keys(S).filter(k=>k.startsWith('lf:tx:')).flatMap(k=>S[k]).filter(x=>x.d>=ws&&x.d<=we),ex=tx.filter(x=>x.t=='exp'),inc=tx.filter(x=>x.t=='inc'),sp=ex.reduce((a,x)=>a+x.a,0);
+ const tx=[...Object.keys(S).filter(k=>k.startsWith('lf:tx:')).flatMap(k=>S[k]),...FIN.virt()].filter(x=>x.d>=ws&&x.d<=we),ex=tx.filter(x=>x.t=='exp'),inc=tx.filter(x=>x.t=='inc'),sp=ex.reduce((a,x)=>a+x.a,0);
  const fm_=FIN.configured()?FIN.row(mOf(we<t?we:t)):null;
  const sFi=tx.length||fm_?`<div class="wsec"><h4>Finanse</h4><div class="finsum"><span>Wydano: <b>${money(sp)}</b></span>${inc.length?`<span>Wpływy: <b class="st-ok">${money(inc.reduce((a,x)=>a+x.a,0))}</b></span>`:''}${fm_?`<span>Zostało w miesiącu: <b class="st-${FIN.st(fm_)}">${money(fm_.left)}</b></span>`:''}</div>${ex.length?`<div class="mu" style="font-size:13px;margin-top:4px">Największe: ${[...ex].sort((a,b)=>b.a-a.a).slice(0,3).map(x=>esc(x.n||'(bez podpisu)')+' '+money(x.a)).join(' · ')}</div>`:''}</div>`:'';
  /* następny tydzień */
