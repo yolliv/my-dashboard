@@ -4,7 +4,7 @@
    Zdarzenia kalendarzy „Ja” i „Pies” leżą w S.plan / S.series z polem cal ('me' | 'dog'); nauka ma cal 'study'. */
 const LF={get(c,s,def){const v=S['lf:'+c+(s?':'+s:'')];return v===undefined||v===null?def:v},ref(c,s,def){const k='lf:'+c+(s?':'+s:'');if(S[k]===undefined||S[k]===null)S[k]=def;return S[k]}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const num=s=>{const n=parseFloat(String(s??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN};
+const num=s=>{let t=String(s??'').replace(/\s/g,'');if(t.includes(',')&&t.includes('.'))t=t.replace(/\./g,'');const n=parseFloat(t.replace(',','.'));return isFinite(n)?n:NaN};
 const money=n=>(Math.round(n*100)/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
 const mOf=d=>d.slice(0,7),addM=(m,n)=>{const[y,k]=m.split('-').map(Number),x=new Date(y,k-1+n,1);return x.getFullYear()+'-'+pad(x.getMonth()+1)};
 const MONN=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
