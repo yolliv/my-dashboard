@@ -190,8 +190,9 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .gev .rz:hover{background:color-mix(in srgb,var(--sc) 60%,transparent)}
 
 /* ===== zaległe ===== */
-.gev.late{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,#e5737d 24%,transparent) 5px 10px),color-mix(in srgb,#e5737d 12%,var(--card));border:1px dashed #e5737d;border-left:3px solid #e5737d}
+.gev.late{background-image:none;border:1.5px solid #e5737d;border-left:4px solid #e5737d;box-shadow:0 0 0 1px color-mix(in srgb,#e5737d 35%,transparent)}
 .gev.late b{color:#e5737d}
+.gev.late::after{content:'!';position:absolute;right:4px;bottom:3px;width:15px;height:15px;border-radius:50%;background:#e5737d;color:#fff;font:700 11px/15px system-ui,sans-serif;text-align:center;pointer-events:none}
 .lgm .evrow.late{border-left-color:#e5737d;background:color-mix(in srgb,#e5737d 14%,var(--card))}
 .ev.late{border-color:#e5737d}
 
