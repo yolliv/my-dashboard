@@ -176,8 +176,9 @@ const suppLog=m=>LF.ref('supp',m,{});
 function suppDue(d){return(SUPP().supp||[]).filter(s=>(s.dows||[0,1,2,3,4,5,6]).includes(dowOf(d)))}
 const suppTaken=(d,id)=>((LF.get('supp',mOf(d),{})[d])||[]).includes(id);
 function suppToggle(d,id){const L=suppLog(mOf(d)),a=L[d]||[];L[d]=a.includes(id)?a.filter(x=>x!=id):[...a,id];if(!L[d].length)delete L[d];save();render()}
-function lfToday(){const d=today(),ev=evs(d,d,'*').filter(e=>e.kind!='tutor'),su=suppDue(d);
- const done=ev.filter(evDone).length+su.filter(s=>suppTaken(d,s.id)).length,total=ev.length+su.length;return{done,total,pct:total?Math.round(done/total*100):0}}
+function lfToday(){const d=today(),ev=evs(d,d,'*'),su=suppDue(d);
+ /* korepetycje liczą się do dnia; są zaliczone automatycznie, gdy ich czas minął */
+ const done=ev.filter(e=>e.kind=='tutor'?t2m(e.t)+e.m<=nowM():evDone(e)).length+su.filter(s=>suppTaken(d,s.id)).length,total=ev.length+su.length;return{done,total,pct:total?Math.round(done/total*100):0}}
 function ringHtml(){const t=lfToday(),r=46,c=2*Math.PI*r,col=t.pct==100?'var(--gr)':'var(--ac)';
  return`<div class="card ringc"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*t.pct/100} ${c}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">${t.total?t.pct+'%':'—'}</text></svg>
  <div><h3 style="margin:0 0 4px">Dziś zrobione</h3><div class="mu">${t.total?`${t.done} z ${t.total} zadań`:'Brak zadań na dziś'}</div><div class="mu" style="font-size:12px;margin-top:2px">nauka · treningi · pies · suplementy</div></div></div>`}
