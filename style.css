@@ -215,3 +215,5 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .hgrid.wide{grid-template-columns:1fr;grid-template-areas:"hd" "ti" "ca" "dy";grid-template-rows:none}
 .hgrid.wide .hday{padding-top:6px}
 .hgrid.wide .hday{max-width:680px}
+
+.run.paused .pulse{animation:none;opacity:.35}.run.paused #runt{opacity:.6}

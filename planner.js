@@ -30,12 +30,14 @@ function normP(){S.series=S.series||[];S.plan=S.plan||[];S.books=S.books||[];S.r
  if(!S.rdInit){S.rdInit=1;if(!S.series.some(s=>s.id=='rd'))S.series.push({id:'rd',kind:'read',subj:'lek',top:'',n:'',dows:[0,1,2,3,4,5,6],t:'20:00',m:30,from:today(),to:'',skip:[],on:true})}}
 
 /* ---------- licznik sesji ---------- */
-const clock=()=>{const s=Math.floor((Date.now()-S.run.t0)/1e3);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+const runMs=()=>{const r=S.run,n=Date.now();return Math.max(0,n-r.t0-(r.pz||0)-(r.ps?n-r.ps:0))};
+function runPause(){const r=S.run;if(!r)return;if(r.ps){r.pz=(r.pz||0)+Date.now()-r.ps;r.ps=null}else r.ps=Date.now();save();render()}
+const clock=()=>{const s=Math.floor(runMs()/1e3);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
 function startEv(key,d){if(S.run){toast('Najpierw zakończ trwającą sesję');return}const e=evOf(key,d);if(!e)return;
  S.run={key:e.key,subj:e.subj,top:e.top,kind:e.kind,t0:Date.now()};mdet=null;save();render()}
 function quick(){if(S.run){toast('Najpierw zakończ trwającą sesję');return}const sj=$('#qs').value;
  S.run={key:null,subj:sj,top:(S.cur[sj]||{}).t||'',kind:sj=='lek'?'read':'study',t0:Date.now()};save();render()}
-function askStop(){mstop={m:Math.max(1,Math.round((Date.now()-S.run.t0)/6e4))};render()}
+function askStop(){mstop={m:Math.max(1,Math.round(runMs()/6e4))};render()}
 function cancelRun(){if(!confirm('Odrzucić trwającą sesję bez zapisywania?'))return;S.run=null;mstop=null;save();render()}
 function stopSave(){const m=pdur($('#sm_m').value);if(!m||m<=0){toast('Podaj czas, np. 45 min');return}
  const r=S.run,a0=new Date(r.t0),a1=new Date(+a0+m*6e4);
@@ -226,9 +228,9 @@ function smHtml(){const r=S.run,tn=subN(r);
  <div class="f" style="margin-top:16px"><button class="pr" onclick="stopSave()">Zapisz sesję</button><button onclick="mstop=null;render()">Wróć do sesji</button><button onclick="cancelRun()">Odrzuć</button></div>`)}
 const modals=()=>mstop&&S.run?smHtml():medit?efHtml():mdet?dmHtml():'';
 function runBar(){if(!S.run)return'';const r=S.run,tn=subN(r);
- return`<div class="run" style="--sc:${COL[r.subj]}"><span class="pulse"></span><div style="flex:1;min-width:0"><b>${ttl(r)}</b><span class="mu">${tn?' · '+esc(tn):''}</span></div><b id="runt">${clock()}</b><button class="pr" onclick="askStop()">■ Zakończ</button></div>`}
+ return`<div class="run${r.ps?' paused':''}" style="--sc:${COL[r.subj]}"><span class="pulse"></span><div style="flex:1;min-width:0"><b>${ttl(r)}</b><span class="mu">${tn?' · '+esc(tn):''}</span></div><b id="runt">${clock()}</b>${r.ps?'<span class="mu">wstrzymana</span>':''}<button onclick="runPause()">${r.ps?'▶ Wznów':'⏸ Wstrzymaj'}</button><button class="pr" onclick="askStop()">■ Zakończ</button></div>`}
 
-setInterval(()=>{if(S.run){const e=document.getElementById('runt');if(e)e.textContent=clock()}},1000);
+setInterval(()=>{if(S.run&&!S.run.ps){const e=document.getElementById('runt');if(e)e.textContent=clock()}},1000);
 setInterval(()=>{const a=document.activeElement;if(tab=='dash'&&!medit&&!mdet&&!mstop&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},60000);
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(mdet||medit||mstop))closeM()});
 
