@@ -99,7 +99,7 @@ function wxCard(t){let body;
   else{const tr=t.from&&t.to?w.days.filter(x=>x.d>=t.from&&x.d<=t.to):[],inTrip=tr.length>0,L=inTrip?tr:w.days.slice(0,7);
    const note=inTrip?(tr.length<TRIP.days(t).length?`Prognoza jest dostępna na ${w.days.length} dni — pokazuję dni, które już obejmuje.`:''):(t.from&&t.from>w.days[w.days.length-1].d?'Termin wyjazdu jest jeszcze poza zasięgiem prognozy (16 dni). Poniżej najbliższe dni w miejscu docelowym.':'Najbliższe dni w miejscu docelowym.');
    body=`<div class="wxs">${L.map(x=>`<div class="wxd"><small>${trFull(x.d)}</small><div class="wxi">${trWmo(x.c)}</div><b>${x.hi}°</b><span class="mu">${x.lo}°</span><span class="wxr" title="Szansa opadów">💧 ${x.p??0}%</span></div>`).join('')}</div>${note?`<div class="mu" style="font-size:12px;margin-top:8px">${note}</div>`:''}${sugCard(t,L,inTrip)}`}}
- return`<div class="card tcard ta-wx"><div class="row"><b>Pogoda${t.geo?` · ${esc(t.geo)}`:''}</b></div>${body}</div>`}
+ return`<div class="card tcard ta-wx"><div class="row"><b>Pogoda${t.geo?` · ${esc(t.geo)}`:''}</b></div>${body}<div class="wxsrc">Źródło: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></div></div>`}
 function sugCard(t,L,inTrip){if(!inTrip||!L.length)return'';const s=[],lo=Math.min(...L.map(x=>x.lo)),hi=Math.max(...L.map(x=>x.hi)),rain=Math.max(...L.map(x=>x.p||0)),wind=Math.max(...L.map(x=>x.w||0));
  if(lo<=5)s.push(['Ciepła kurtka','Ubrania'],['Czapka i rękawiczki','Ubrania']);else if(lo<=12)s.push(['Ciepła bluza','Ubrania']);
  if(hi>=24)s.push(['Krem z filtrem','Higiena'],['Okulary przeciwsłoneczne','Inne'],['Czapka z daszkiem','Ubrania']);
@@ -165,6 +165,7 @@ if(document.head){const st=document.createElement('style');st.textContent=`
 button.sm{font-size:12px;padding:4px 12px}
 .wxs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.wxd{flex:0 0 auto;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:14px;background:color-mix(in srgb,var(--ac) 8%,transparent);border:1px solid var(--line)}
 .wxd small{color:var(--mu);font-size:11px;white-space:nowrap}.wxi{font-size:26px;line-height:1.3}.wxd b{font-size:18px}.wxr{font-size:11px;color:var(--mu);margin-top:2px}
+.wxsrc{margin-top:10px;font-size:11px;color:var(--mu);text-align:right}.wxsrc a{color:inherit;text-decoration:underline}
 .wxs2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .trow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}.trow input{width:auto;margin-top:4px}
 .tmain{display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.tmain .mu{font-size:12.5px}.trow.ok .tmain{opacity:.5}.trow.ok .tmain b{text-decoration:line-through}
