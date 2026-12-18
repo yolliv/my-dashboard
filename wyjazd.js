@@ -149,7 +149,7 @@ function tripV(){const D=TRIP.G(),t=TRIP.cur();
   ${t.bud.map(b=>`<div class="pki"><span>${esc(b.n)}</span><span class="f" style="gap:8px"><span>${money(b.a)}</span><button class="x2" onclick="bdDel('${b.id}')" title="Usuń">✕</button></span></div>`).join('')||'<div class="mu" style="margin:6px 0">Dodaj planowane wydatki: nocleg, bilety, jedzenie…</div>'}
   <div class="f pkadd" style="margin-top:10px"><input type="text" id="bd_n" placeholder="Wydatek"><input type="text" id="bd_a" inputmode="decimal" placeholder="Kwota" style="max-width:110px" onkeydown="if(event.key=='Enter')bdAdd()"><button class="pr" onclick="bdAdd()">Dodaj</button></div></div>`;
  const ntC=`<div class="card tcard ta-nt"><div class="row"><b>Notatki</b></div><textarea rows="5" placeholder="Adresy, kontakty, pomysły, rzeczy do załatwienia…" oninput="tripNotes(this)" style="width:100%;resize:vertical;margin-top:8px">${esc(t.notes||'')}</textarea></div>`;
- return`${chips}${hero}${wxCard(t)}<div class="wcols"><div class="wcol">${bkC}${plC}${bdC}${ntC}</div><div class="wcol">${pkC}</div></div>`}
+ return`${chips}${hero}<div class="wcols"><div class="wcol">${wxCard(t)}${bkC}${plC}${bdC}${ntC}</div><div class="wcol">${pkC}</div></div>`}
 views.trip=()=>tripV();
 TABS.push(['trip','Wyjazd','✈']);
 
@@ -159,8 +159,8 @@ if(document.head){const st=document.createElement('style');st.textContent=`
 .thero h2{margin:4px 0 6px;font-size:28px;line-height:1.15}.tdate{color:var(--mu);font-size:15px}
 .tcd{text-align:center;min-width:130px;padding:14px 18px;border-radius:18px;background:color-mix(in srgb,var(--ac) 18%,transparent)}.tcd b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.tcd span{font-size:12px;color:var(--mu)}
 .tempty{text-align:center;padding:48px 20px}.tbig{font-size:44px;margin-bottom:8px}
-.wcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}.wcol{display:flex;flex-direction:column;gap:14px}
-.tcard{margin:0}.ta-wx{margin-bottom:0}
+.wcols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start;margin-top:14px}.wcol{display:flex;flex-direction:column;gap:14px}
+.tcard{margin:0}
 .tcard .row{margin-bottom:10px}.tcard .bar{margin-bottom:10px}
 button.sm{font-size:12px;padding:4px 12px}
 .wxs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.wxd{flex:0 0 auto;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:14px;background:color-mix(in srgb,var(--ac) 8%,transparent);border:1px solid var(--line)}
@@ -168,10 +168,10 @@ button.sm{font-size:12px;padding:4px 12px}
 .wxs2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .trow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}.trow input{width:auto;margin-top:4px}
 .tmain{display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.tmain .mu{font-size:12.5px}.trow.ok .tmain{opacity:.5}.trow.ok .tmain b{text-decoration:line-through}
-.pkadd{gap:8px;margin-bottom:6px}.pkadd input[type=text]{flex:1;min-width:0}.pkadd select{max-width:130px}
+.pkadd{gap:8px;margin-bottom:6px}.pkadd input[type=text]{flex:1;min-width:0}.pkadd select{max-width:130px}.ta-pk .pkadd{flex-wrap:wrap}.ta-pk .pkadd input[type=text]{flex:1 1 100%}.ta-pk .pkadd select{flex:1}
 .pkg{margin-top:12px}.pkh{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin-bottom:2px}
 .pki{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.pki label.chk{flex:1;min-width:0}
 .pki.ok span,.pki.ok .pkin{opacity:.5;text-decoration:line-through}.pkin{flex:1;min-width:0;border:1px solid transparent;background:transparent;color:inherit;font:inherit;padding:2px 6px;border-radius:8px}.pkin:hover{border-color:var(--line)}.pkin:focus{border-color:var(--ac);background:var(--card);outline:none}.x2{border:0;background:none;color:var(--mu);padding:2px 6px;opacity:.5;cursor:pointer}.x2:hover{opacity:1;color:#e5737d}
 .tdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}.tdays button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:44px;padding:6px 8px;position:relative}.tdays small{font-size:10.5px;opacity:.75}.tdays button.on{background:var(--ac);color:#fff}.tdays i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--gr)}
-@media(max-width:1000px){.wcols{display:flex;flex-direction:column}.wcol{display:contents}.ta-bk{order:1}.ta-pk{order:2}.ta-pl{order:3}.ta-bd{order:4}.ta-nt{order:5}.thero{flex-direction:column;align-items:flex-start}.tcd{align-self:stretch}}
+@media(max-width:1000px){.wcols{display:flex;flex-direction:column}.wcol{display:contents}.ta-wx{order:0}.ta-bk{order:1}.ta-pk{order:2}.ta-pl{order:3}.ta-bd{order:4}.ta-nt{order:5}.thero{flex-direction:column;align-items:flex-start}.tcd{align-self:stretch}}
 `;document.head.appendChild(st)}
