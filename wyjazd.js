@@ -154,6 +154,7 @@ views.trip=()=>tripV();
 TABS.push(['trip','Wyjazd','✈']);
 
 if(document.head){const st=document.createElement('style');st.textContent=`
+.trb{display:block;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:600;line-height:1.5;padding:0 6px;border-radius:6px;color:#fff;background:color-mix(in srgb,var(--ac) 70%,transparent);cursor:pointer}.lgh .trb{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
 .tchips{margin-bottom:12px}
 .thero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,var(--card)),var(--card) 70%);border-color:color-mix(in srgb,var(--ac) 35%,var(--line))}
 .thero h2{margin:4px 0 6px;font-size:28px;line-height:1.15}.tdate{color:var(--mu);font-size:15px}
