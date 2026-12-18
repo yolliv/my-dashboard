@@ -427,8 +427,8 @@ def build(conf, nw, sched, sessions, run, offline=False):
     else:
         lines.append('Nic nie zaplanowano na dziś')
     lines.append('---')
-    if conf.get('site'):
-        lines.append('Otwórz my-dashboard | href=%s' % conf['site'])
+    site = (conf.get('site') or 'https://yolliv.github.io/my-dashboard/').replace('/study-os', '/my-dashboard')  # repo zmieniło nazwę
+    lines.append('Otwórz my-dashboard | href=%s' % site)
     lines.append('Odśwież teraz | refresh=true')
     return lines
 
