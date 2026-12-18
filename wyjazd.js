@@ -65,6 +65,7 @@ function bkOk(id){const b=TRIP.cur().book.find(x=>x.id==id);b.ok=b.ok?0:1;save()
 /* ---- pakowanie ---- */
 function pkAdd(){const t=TRIP.cur(),n=gv('pk_n').trim();if(!n)return;t.pack.push({id:uid(),g:gv('pk_g').trim()||'Inne',n,ok:0});save();render();const e=document.getElementById('pk_n');if(e)e.focus()}
 function pkTog(id){const p=TRIP.cur().pack.find(x=>x.id==id);p.ok=p.ok?0:1;save();render()}
+function pkRen(id,el){const p=TRIP.cur().pack.find(x=>x.id==id),v=el.value.trim();if(!p)return;if(!v){el.value=p.n;toast('Nazwa nie może być pusta — aby usunąć pozycję, użyj ✕');return}p.n=v;el.defaultValue=v;save()}
 function pkDel(id){if(!confirm('Usunąć ten element z listy?'))return;const t=TRIP.cur();t.pack=t.pack.filter(x=>x.id!=id);save();render()}
 function pkSeed(){const t=TRIP.cur(),has=new Set(t.pack.map(p=>p.n.toLowerCase()));let n=0;
  const L={...PACK0};try{const s=(LF.get('hl','',{supp:[]}).supp||[]).map(x=>x.n).filter(Boolean);if(s.length)L['Leki']=[...L['Leki'],...s]}catch(e){}
@@ -131,7 +132,7 @@ function tripV(){const D=TRIP.G(),t=TRIP.cur();
  const pkC=`<div class="card tcard ta-pk"><div class="row"><b>Pakowanie</b><span class="mu">${done} / ${t.pack.length}${t.pack.length?` · ${pct}%`:''}</span></div>
   ${t.pack.length?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}
   <div class="f pkadd"><input type="text" id="pk_n" placeholder="Co zabrać?" onkeydown="if(event.key=='Enter')pkAdd()"><select id="pk_g">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="pr" onclick="pkAdd()">Dodaj</button></div>
-  ${t.pack.length?Object.entries(g).map(([k,L])=>`<div class="pkg"><div class="pkh">${esc(k)} <span class="mu">${L.filter(p=>p.ok).length}/${L.length}</span></div>${L.map(p=>`<div class="pki ${p.ok?'ok':''}"><label class="chk"><input type="checkbox" ${p.ok?'checked':''} onchange="pkTog('${p.id}')"><span>${esc(p.n)}</span></label><button class="x2" onclick="pkDel('${p.id}')" title="Usuń">✕</button></div>`).join('')}</div>`).join(''):'<div class="mu" style="margin:10px 0">Lista jest pusta.</div>'}
+  ${t.pack.length?Object.entries(g).map(([k,L])=>`<div class="pkg"><div class="pkh">${esc(k)} <span class="mu">${L.filter(p=>p.ok).length}/${L.length}</span></div>${L.map(p=>`<div class="pki ${p.ok?'ok':''}"><label class="chk"><input type="checkbox" ${p.ok?'checked':''} onchange="pkTog('${p.id}')"><input type="text" class="pkin" value="${esc(p.n)}" title="Kliknij, aby edytować" onchange="pkRen('${p.id}',this)" onkeydown="if(event.key=='Enter')this.blur();else if(event.key=='Escape'){this.value=this.defaultValue;this.blur()}"></label><button class="x2" onclick="pkDel('${p.id}')" title="Usuń">✕</button></div>`).join('')}</div>`).join(''):'<div class="mu" style="margin:10px 0">Lista jest pusta.</div>'}
   <div class="f" style="margin-top:12px"><button onclick="pkSeed()">Dodaj listę startową</button>${done?'<button onclick="pkReset()">Odznacz wszystko</button>':''}</div></div>`;
  /* plan dni */
  let plC;
@@ -170,7 +171,7 @@ button.sm{font-size:12px;padding:4px 12px}
 .pkadd{gap:8px;margin-bottom:6px}.pkadd input[type=text]{flex:1;min-width:0}.pkadd select{max-width:130px}
 .pkg{margin-top:12px}.pkh{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin-bottom:2px}
 .pki{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.pki label.chk{flex:1;min-width:0}
-.pki.ok span{opacity:.5;text-decoration:line-through}.x2{border:0;background:none;color:var(--mu);padding:2px 6px;opacity:.5;cursor:pointer}.x2:hover{opacity:1;color:#e5737d}
+.pki.ok span,.pki.ok .pkin{opacity:.5;text-decoration:line-through}.pkin{flex:1;min-width:0;border:1px solid transparent;background:transparent;color:inherit;font:inherit;padding:2px 6px;border-radius:8px}.pkin:hover{border-color:var(--line)}.pkin:focus{border-color:var(--ac);background:var(--card);outline:none}.x2{border:0;background:none;color:var(--mu);padding:2px 6px;opacity:.5;cursor:pointer}.x2:hover{opacity:1;color:#e5737d}
 .tdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}.tdays button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:44px;padding:6px 8px;position:relative}.tdays small{font-size:10.5px;opacity:.75}.tdays button.on{background:var(--ac);color:#fff}.tdays i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--gr)}
 @media(max-width:1000px){.wcols{display:flex;flex-direction:column}.wcol{display:contents}.ta-bk{order:1}.ta-pk{order:2}.ta-pl{order:3}.ta-bd{order:4}.ta-nt{order:5}.thero{flex-direction:column;align-items:flex-start}.tcd{align-self:stretch}}
 `;document.head.appendChild(st)}
