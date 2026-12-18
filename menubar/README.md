@@ -1,4 +1,4 @@
-# Study OS na pasku menu macOS
+# my-dashboard na pasku menu macOS
 
 Widget pokazuje na górnym pasku Maca:
 
@@ -12,7 +12,7 @@ Widget pokazuje na górnym pasku Maca:
 | następny blok jest dalej | `📚 14:00 Biologia` |
 | wszystko zrobione / brak planu | `✓ plan na dziś zrobiony` / `📚 brak planu na dziś` |
 
-Po kliknięciu rozwija się menu: temat trwającej sesji i godzina startu, bilans dnia („zrobione 55 min · zostało 1 h 20 min"), cały plan na dziś ze statusami (✓ zrobione, ▶ trwa, ○ do zrobienia, 🎓 korepetycje) oraz link „Otwórz Study OS".
+Po kliknięciu rozwija się menu: temat trwającej sesji i godzina startu, bilans dnia („zrobione 55 min · zostało 1 h 20 min"), cały plan na dziś ze statusami (✓ zrobione, ▶ trwa, ○ do zrobienia, 🎓 korepetycje) oraz link „Otwórz my-dashboard".
 
 **Wymaganie:** synchronizacja z Supabase musi być skonfigurowana i zalogowana na tym samym koncie co w aplikacji (widget czyta dane z chmury). Licznik włączony na telefonie albo w przeglądarce też pojawi się na pasku (po najwyżej 30 s).
 
@@ -57,7 +57,7 @@ Utwórz plik `~/.studyos-menubar.json`:
 ```
 `url` i `key` to te same dwie wartości, które wpisałeś w `config.js` aplikacji (publiczny adres projektu i klucz `anon`/`publishable` — **nie** klucz `service_role`). `site` to adres Twojej strony (link w menu). `soon_minutes` — ile minut przed blokiem ma się pojawić `⏱`.
 
-Hasło do konta Study OS zapisz w Pęku kluczy (nie w pliku):
+Hasło do konta my-dashboard zapisz w Pęku kluczy (nie w pliku):
 ```
 security add-generic-password -a "twoj@email.pl" -s studyos-menubar -w
 ```
@@ -75,7 +75,7 @@ Menu SwiftBar → *Refresh All*. Na pasku pojawi się widget.
 ## Gdy coś nie działa
 | Komunikat | Co zrobić |
 |---|---|
-| `⚙︎ Study OS` — Brak pliku konfiguracji | utwórz `~/.studyos-menubar.json` (krok 4) |
+| `⚙︎ my-dashboard` — Brak pliku konfiguracji | utwórz `~/.studyos-menubar.json` (krok 4) |
 | `⚠︎` Logowanie nie powiodło się | złe hasło w Pęku kluczy lub e-mail; ustaw hasło ponownie (dopisz `-U` do polecenia `security`) |
 | `⚠︎` Brak hasła w Pęku kluczy | wykonaj polecenie `security add-generic-password …` z kroku 4 |
 | `⚠︎` Brak tabel w Supabase | uruchom `supabase/schema.sql` w SQL Editor |

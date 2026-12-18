@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# <xbar.title>Study OS</xbar.title>
+# <xbar.title>my-dashboard</xbar.title>
 # <xbar.version>1.1</xbar.version>
-# <xbar.desc>Sesja nauki (licznik, wstrzymanie) albo najbliższy blok planu; start / pauza / koniec sesji z menu — dane z Study OS (Supabase)</xbar.desc>
+# <xbar.desc>Sesja nauki (licznik, wstrzymanie) albo najbliższy blok planu; start / pauza / koniec sesji z menu — dane z my-dashboard (Supabase)</xbar.desc>
 # <xbar.dependencies>python3</xbar.dependencies>
 # <swiftbar.hideAbout>true</swiftbar.hideAbout>
 # <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
@@ -267,7 +267,7 @@ def act(*a):
 
 def notify(msg):
     try:
-        subprocess.run(['osascript', '-e', 'display notification %s with title "Study OS"' % json.dumps(msg, ensure_ascii=False)], timeout=5)
+        subprocess.run(['osascript', '-e', 'display notification %s with title "my-dashboard"' % json.dumps(msg, ensure_ascii=False)], timeout=5)
     except (OSError, subprocess.SubprocessError):
         pass
 
@@ -428,7 +428,7 @@ def build(conf, nw, sched, sessions, run, offline=False):
         lines.append('Nic nie zaplanowano na dziś')
     lines.append('---')
     if conf.get('site'):
-        lines.append('Otwórz Study OS | href=%s' % conf['site'])
+        lines.append('Otwórz my-dashboard | href=%s' % conf['site'])
     lines.append('Odśwież teraz | refresh=true')
     return lines
 
@@ -437,7 +437,7 @@ def main():
     try:
         conf = load_conf()
     except Err as e:
-        print('⚙︎ Study OS')
+        print('⚙︎ my-dashboard')
         print('---')
         print('%s | color=#d9822b' % e)
         print('Instrukcja: README.md w folderze menubar')
@@ -465,7 +465,7 @@ def main():
             return
         out = build(conf, nw, sched, None, None, offline=True)
     except Err as e:
-        print('⚠︎ Study OS')
+        print('⚠︎ my-dashboard')
         print('---')
         print('%s | color=#d9822b' % e)
         print('Odśwież teraz | refresh=true')
