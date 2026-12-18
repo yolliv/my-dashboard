@@ -50,6 +50,7 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
  flush(final){clearTimeout(this.tm);const ed=document.getElementById('ned');if(!ed||!this.dirty)return;
   const id=ed.dataset.tid,h=this.clean(ed.innerHTML),L=this.notes(),r=L.find(x=>x.id==id),st=document.getElementById('ntst');
   if(this.isEmpty(h)){if(!r){this.dirty=false;return}
+   if(r.ink&&r.ink.s&&r.ink.s.length){this.dirty=false;if(r.h){r.h='';r.u=new Date().toISOString();save()}return} /* zostaje pismo odręczne */
    if(!final){if(st)st.textContent='Notatka jest pusta — zapisana wersja zostaje, dopóki jej nie usuniesz';return}
    this.dirty=false;if(confirm('Notatka jest pusta. Usunąć zapisaną notatkę do tego tematu?\n\nTej operacji nie można cofnąć.')){S.notes=L.filter(x=>x!==r);save()}return}
   this.dirty=false;if(r){if(r.h===h)return;r.h=h;r.u=new Date().toISOString()}else L.push({id,h,u:new Date().toISOString()});
