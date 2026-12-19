@@ -54,9 +54,14 @@ if(document.head){const st=document.createElement('style');st.textContent=`
 .rec{opacity:.85;font-style:italic;font-size:inherit}.rec-cont{color:#9DC6E8}.rec-rev{color:#E9B58C}.rec-nw{color:#A6D2B2}
 .recbox>summary{cursor:pointer}.recrow{padding:10px 0;border-top:1px solid var(--line)}.recrow:first-of-type{border-top:0}
 .recrow .rh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.recrow .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sc);margin-right:7px}
+.recpick{margin-bottom:12px}
 .rcs{display:flex;gap:6px;flex-wrap:wrap}.rc{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--tx);text-align:left;cursor:pointer}
 .rc-cont{border-color:color-mix(in srgb,#9DC6E8 60%,transparent);background:color-mix(in srgb,#9DC6E8 12%,transparent)}
 .rc-rev{border-color:color-mix(in srgb,#E9B58C 60%,transparent);background:color-mix(in srgb,#E9B58C 12%,transparent)}
 .rc-nw{border-color:color-mix(in srgb,#A6D2B2 60%,transparent);background:color-mix(in srgb,#A6D2B2 12%,transparent)}
 .rc-plan{cursor:default;color:var(--mu);border-style:dashed}.rc-more{color:var(--mu)}.rc-sel{outline:2px solid var(--ac)}.recdm{margin-top:12px}
 .gev .rec{font-size:10.5px;line-height:1.2}`;document.head.appendChild(st)}
+
+/* polecane tematy w oknie bloku i w edytorze: kliknięcie przypisuje temat */
+function recPick(subj,act,cur){if(!S.syl[subj]||subj=='lek')return'';const L=recList(subj).filter(x=>x.t.id!=cur).slice(0,6);if(!L.length)return'';
+ return`<div class="recpick"><div class="mu" style="font-size:12px;margin-bottom:6px">Polecane tematy — kliknij, aby przypisać:</div><div class="f" style="gap:6px;flex-wrap:wrap">${L.map(x=>`<button type="button" class="rc rc-${x.why}" title="${RWHY[x.why][0]}" onclick="${act(x.t.id)}">${RWHY[x.why][1]} ${esc(x.t.n)}</button>`).join('')}</div></div>`}
