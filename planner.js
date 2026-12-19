@@ -34,9 +34,26 @@ const runMs=()=>{const r=S.run,n=Date.now();return Math.max(0,n-r.t0-(r.pz||0)-(
 function runPause(){const r=S.run;if(!r)return;if(r.ps){r.pz=(r.pz||0)+Date.now()-r.ps;r.ps=null}else r.ps=Date.now();save();render()}
 const clock=()=>{const s=Math.floor(runMs()/1e3);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
 function startEv(key,d){if(S.run){toast('Najpierw zakończ trwającą sesję');return}const e=evOf(key,d);if(!e)return;
- S.run={key:e.key,subj:e.subj,top:e.top,kind:e.kind,t0:Date.now()};mdet=null;save();render()}
+ S.run={key:e.key,subj:e.subj,top:e.top,kind:e.kind,t0:Date.now(),pl:e.m||0};bellPrep();mdet=null;save();render()}
 function quick(){if(S.run){toast('Najpierw zakończ trwającą sesję');return}const sj=$('#qs').value;
- S.run={key:null,subj:sj,top:(S.cur[sj]||{}).t||'',kind:sj=='lek'?'read':'study',t0:Date.now()};save();render()}
+ S.run={key:null,subj:sj,top:(S.cur[sj]||{}).t||'',kind:sj=='lek'?'read':'study',t0:Date.now()};bellPrep();save();render()}
+/* ---------- dzwonek po upływie zaplanowanego czasu sesji ---------- */
+let bellCtx=null;
+function bellPrep(){try{const A=window.AudioContext||window.webkitAudioContext;if(A){bellCtx=bellCtx||new A();if(bellCtx.state=='suspended')bellCtx.resume()}}catch(x){}
+ try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}catch(x){}}
+function bellSound(){if(S.noBell||!bellCtx)return;try{const c=bellCtx,t=c.currentTime;[[880,0],[1175,.35],[1319,.7]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);
+  g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+1.4);o.start(t+d);o.stop(t+d+1.5)})}catch(x){}}
+function bellToggle(){S.noBell=!S.noBell;save();render()}
+function bellExtend(n){const r=S.run;if(r){r.pl=Math.round(runMs()/6e4)+n;r.al=0;save()}bellClose()}
+function bellClose(){const e=document.getElementById('bellcard');if(e)e.remove()}
+function bellStop(){bellClose();askStop()}
+function bellCheck(){const r=S.run;if(!r||r.ps||!r.pl||r.al||runMs()<r.pl*6e4)return;r.al=1;save();bellSound();
+ const nm=(typeof ttl=='function'?ttl(r):'Sesja');
+ try{if(window.Notification&&Notification.permission=='granted'&&document.hidden)new Notification('Czas minął · '+r.pl+' min',{body:nm})}catch(x){}
+ bellClose();const d=document.createElement('div');d.id='bellcard';d.className='bellcard';
+ d.innerHTML=`<b>🔔 Czas minął · ${r.pl} min</b><div class="mu">${esc(nm)}</div><div class="f" style="margin-top:10px"><button class="pr" onclick="bellStop()">Zakończ i zapisz</button><button onclick="bellExtend(10)">+10 min</button><button onclick="bellClose()">Zamknij</button></div>`;
+ document.body.appendChild(d)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bellCheck()});
 function askStop(){mstop={m:Math.max(1,Math.round(runMs()/6e4))};render()}
 function cancelRun(){if(!confirm('Odrzucić trwającą sesję bez zapisywania?'))return;S.run=null;mstop=null;save();render()}
 function stopSave(){const m=pdur($('#sm_m').value);if(!m||m<=0){toast('Podaj czas, np. 45 min');return}
@@ -230,9 +247,9 @@ function smHtml(){const r=S.run,tn=subN(r);
  <div class="f" style="margin-top:16px"><button class="pr" onclick="stopSave()">Zapisz sesję</button><button onclick="mstop=null;render()">Wróć do sesji</button><button onclick="cancelRun()">Odrzuć</button></div>`)}
 const modals=()=>mstop&&S.run?smHtml():medit?efHtml():mdet?dmHtml():'';
 function runBar(){if(!S.run)return'';const r=S.run,tn=subN(r);
- return`<div class="run${r.ps?' paused':''}" style="--sc:${COL[r.subj]}"><span class="pulse"></span><div style="flex:1;min-width:0${r.top&&findT(r.top)?';cursor:pointer':''}"${r.top&&findT(r.top)?` onclick="openTop('${r.top}')" title="Przejdź do tematu"`:''}><b>${ttl(r)}</b><span class="mu">${tn?' · '+esc(tn)+(r.top&&findT(r.top)?' ↗':''):''}</span></div><b id="runt">${clock()}</b>${r.ps?'<span class="mu">wstrzymana</span>':''}<button onclick="runPause()">${r.ps?'▶ Wznów':'⏸ Wstrzymaj'}</button><button class="pr" onclick="askStop()">■ Zakończ</button></div>`}
+ return`<div class="run${r.ps?' paused':''}" style="--sc:${COL[r.subj]}"><span class="pulse"></span><div style="flex:1;min-width:0${r.top&&findT(r.top)?';cursor:pointer':''}"${r.top&&findT(r.top)?` onclick="openTop('${r.top}')" title="Przejdź do tematu"`:''}><b>${ttl(r)}</b><span class="mu">${tn?' · '+esc(tn)+(r.top&&findT(r.top)?' ↗':''):''}</span></div><b id="runt">${clock()}</b>${r.pl?`<span class="mu" title="Zaplanowany czas">/ ${r.pl} min</span>`:''}<button title="${S.noBell?'Dzwonek wyłączony':'Dzwonek po upływie czasu'}" onclick="bellToggle()">${S.noBell?'🔕':'🔔'}</button>${r.ps?'<span class="mu">wstrzymana</span>':''}<button onclick="runPause()">${r.ps?'▶ Wznów':'⏸ Wstrzymaj'}</button><button class="pr" onclick="askStop()">■ Zakończ</button></div>`}
 
-setInterval(()=>{if(S.run&&!S.run.ps){const e=document.getElementById('runt');if(e)e.textContent=clock()}},1000);
+setInterval(()=>{if(S.run&&!S.run.ps){const e=document.getElementById('runt');if(e)e.textContent=clock();bellCheck()}},1000);
 setInterval(()=>{const a=document.activeElement;if(tab=='dash'&&!medit&&!mdet&&!mstop&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},60000);
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(mdet||medit||mstop))closeM()});
 
