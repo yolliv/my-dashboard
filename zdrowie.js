@@ -18,8 +18,8 @@ const CL={
 const TRN={up:['▲','Progres','st-ok'],down:['▼','Spadek','st-bad'],flat:['▬','Bez zmian','mu']};
 const evNote=e=>{const s=e.src=='blk'?PL().find(b=>b.id==e.id):SER().find(x=>x.id==e.id);return(s&&s.nt)||''};
 
-const hNav=a=>`<div class="row planhead"><div class="seg2">${[['tr','Treningi'],['supp','Suplementy i leki']].map(([k,n])=>`<button class="${a==k?'on':''}" onclick="hseg='${k}';go('health')">${n}</button>`).join('')}</div></div>`;
-function healthV(){return hNav(hseg=='supp'?'supp':'tr')+(hseg=='supp'?hSupp():hTrain())}
+const hNav=a=>`<div class="row planhead"><div class="seg2">${[['tr','Treningi'],['supp','Suplementy i leki'],['todo','Zadania']].map(([k,n])=>`<button class="${a==k?'on':''}" onclick="hseg='${k}';go('health')">${n}</button>`).join('')}</div></div>`;
+function healthV(){const a=hseg=='supp'?'supp':hseg=='todo'?'todo':'tr';return hNav(a)+(a=='supp'?hSupp():a=='todo'?hTodo():hTrain())}
 views.health=()=>healthV();
 
 function hTrain(){const ws=addD(wsOf(today()),hw*7),L=evs(addD(today(),-90),today(),'me').filter(e=>e.kind=='str').reverse().slice(0,12);
