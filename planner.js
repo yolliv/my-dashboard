@@ -230,7 +230,7 @@ function smHtml(){const r=S.run,tn=subN(r);
  <div class="f" style="margin-top:16px"><button class="pr" onclick="stopSave()">Zapisz sesję</button><button onclick="mstop=null;render()">Wróć do sesji</button><button onclick="cancelRun()">Odrzuć</button></div>`)}
 const modals=()=>mstop&&S.run?smHtml():medit?efHtml():mdet?dmHtml():'';
 function runBar(){if(!S.run)return'';const r=S.run,tn=subN(r);
- return`<div class="run${r.ps?' paused':''}" style="--sc:${COL[r.subj]}"><span class="pulse"></span><div style="flex:1;min-width:0"><b>${ttl(r)}</b><span class="mu">${tn?' · '+esc(tn):''}</span></div><b id="runt">${clock()}</b>${r.ps?'<span class="mu">wstrzymana</span>':''}<button onclick="runPause()">${r.ps?'▶ Wznów':'⏸ Wstrzymaj'}</button><button class="pr" onclick="askStop()">■ Zakończ</button></div>`}
+ return`<div class="run${r.ps?' paused':''}" style="--sc:${COL[r.subj]}"><span class="pulse"></span><div style="flex:1;min-width:0${r.top&&findT(r.top)?';cursor:pointer':''}"${r.top&&findT(r.top)?` onclick="openTop('${r.top}')" title="Przejdź do tematu"`:''}><b>${ttl(r)}</b><span class="mu">${tn?' · '+esc(tn)+(r.top&&findT(r.top)?' ↗':''):''}</span></div><b id="runt">${clock()}</b>${r.ps?'<span class="mu">wstrzymana</span>':''}<button onclick="runPause()">${r.ps?'▶ Wznów':'⏸ Wstrzymaj'}</button><button class="pr" onclick="askStop()">■ Zakończ</button></div>`}
 
 setInterval(()=>{if(S.run&&!S.run.ps){const e=document.getElementById('runt');if(e)e.textContent=clock()}},1000);
 setInterval(()=>{const a=document.activeElement;if(tab=='dash'&&!medit&&!mdet&&!mstop&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},60000);
