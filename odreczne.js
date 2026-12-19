@@ -57,7 +57,17 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
  /* ---- rysowanie ---- */
  pt(e){const r=IK.rr||IK.rc(),V=IK.v,z=r.width/V.w;return[Math.round((V.x+(e.clientX-r.left)/z)*10)/10,Math.round((V.y+(e.clientY-r.top)/z)*10)/10]},
  md(){return .7/((IK.rr.width)/IK.v.w)},
- down(e){try{getSelection().removeAllRanges()}catch(x){}IK.rr=IK.rc();const touch=e.pointerType=='touch',t=IK.tool,cap=()=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
+ err(x,w){try{const s=document.getElementById('ikst');if(s)s.textContent='Błąd ('+w+'): '+(x&&x.message||x)}catch(y){}console.error(x)},
+ down(e){try{IK.down0(e)}catch(x){IK.err(x,'down')}},
+ move(e){try{IK.move0(e)}catch(x){IK.err(x,'move')}},
+ up(e){try{IK.up0(e)}catch(x){IK.err(x,'up')}IK.flushR()},
+ down0(e){try{getSelection().removeAllRanges()}catch(x){}IK.rr=IK.rc();const touch=e.pointerType=='touch',t=IK.tool,
+  now=Date.now();
+  if(!touch&&e.pointerType=='pen')IK.lastPen=now;
+  /* odrzucanie dłoni: dotknięcia w trakcie pisania rysikiem i tuż po nim są ignorowane */
+  if(touch&&(IK.lastPen&&now-IK.lastPen<700||IK.cur&&IK.ct=='pen'))return;
+  if(IK.cur&&!touch)IK.finish();IK.ct=e.pointerType;
+  cap=()=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
   if(touch){IK.tp.set(e.pointerId,{x:e.clientX,y:e.clientY});cap();e.preventDefault();
    if(!IK.finger||t=='hand'||IK.tp.size>1){IK.cancelStroke();IK.gInit();return}}
   else{if(t=='hand'||e.button==1){e.preventDefault();cap();IK.mp={x:e.clientX,y:e.clientY};return}
@@ -69,7 +79,11 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
   if(t=='erase'){IK.er=w;IK.cur={erase:1};IK.wipe(p);return}
   const k=t=='hl'?'h':'p',z=[k,IK.col[t],w,[p[0],p[1]]];IK.s.push(z);IK.cur=z;IK.fp=[p[0],p[1]];IK.raw=null;
   const g=document.getElementById(k=='h'?'ikh':'ikp');g.insertAdjacentHTML('beforeend',IK.path(z,IK.s.length-1));IK.el=g.lastElementChild},
- move(e){const touch=e.pointerType=='touch';if(touch&&IK.tp.has(e.pointerId))IK.tp.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ flushR(){if(IK.pendR&&!IK.cur&&!IK.tp.size&&!IK.mp&&!IK.g){IK.pendR=0;setTimeout(()=>render(),0)}},
+ finish(){const c=IK.cur;if(!c)return;IK.up0({pointerType:IK.ct||'pen',pointerId:-1})},
+ move0(e){const touch=e.pointerType=='touch';if(e.pointerType=='pen')IK.lastPen=Date.now();
+  if(!touch&&IK.cur&&e.buttons===0&&e.pointerType!='mouse'){IK.finish();return}
+  if(touch&&IK.tp.has(e.pointerId))IK.tp.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(IK.g&&touch){e.preventDefault();IK.gMove();return}
   if(IK.mp&&!touch){e.preventDefault();IK.rr=IK.rc();IK.panBy(e.clientX-IK.mp.x,e.clientY-IK.mp.y);IK.mp={x:e.clientX,y:e.clientY};return}
   const c=IK.cur;if(!c)return;e.preventDefault();const L=e.getCoalescedEvents?e.getCoalescedEvents():[e];
@@ -82,7 +96,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
    const a=c[3],lx=a[a.length-2],ly=a[a.length-1],qx=Math.round(f[0]*10)/10,qy=Math.round(f[1]*10)/10;
    if(Math.hypot(qx-lx,qy-ly)<IK.md())continue;a.push(qx,qy)}
   if(c.lasso)IK.drawLasso();else if(c.drag)IK.dragTo();else if(!c.erase&&IK.el)IK.el.setAttribute('d',IK.d(c[3]))},
- up(e){const touch=e.pointerType=='touch';if(touch)IK.tp.delete(e.pointerId);
+ up0(e){const touch=e.pointerType=='touch';if(e.pointerType=='pen')IK.lastPen=Date.now();if(touch)IK.tp.delete(e.pointerId);
   if(IK.g&&touch){if(!IK.tp.size){IK.g=null;IK.save();IK.ui()}else IK.gInit();return}
   if(IK.mp&&!touch){IK.mp=null;IK.save();return}
   const c=IK.cur;if(!c)return;const el=IK.el;IK.cur=null;IK.el=null;
@@ -90,7 +104,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
   if(c.lasso){IK.endLasso(c.lasso);return}
   if(c.drag){IK.endDrag(c);return}
   const a=c[3];if(IK.raw&&a.length>=4){const lx=a[a.length-2],ly=a[a.length-1],z=IK.rr.width/IK.v.w;if(Math.hypot(IK.raw[0]-lx,IK.raw[1]-ly)<18/z){a.push(IK.raw[0],IK.raw[1]);if(el)el.setAttribute('d',IK.d(a))}}
-  IK.raw=null;IK.save()},
+  IK.raw=null;IK.save();IK.flushR()},
  /* gumka usuwa całe pociągnięcia, których dowolny punkt jest bliżej niż promień */
  wipe(p){const R=IK.er/2;const keep=IK.s.filter(z=>{const a=z[3],r=R+z[2]/2;for(let i=0;i<a.length;i+=2)if(Math.hypot(a[i]-p[0],a[i+1]-p[1])<=r)return false;
    for(let i=2;i<a.length;i+=2){const mx=(a[i]+a[i-2])/2,my=(a[i+1]+a[i-1])/2;if(Math.hypot(mx-p[0],my-p[1])<=r)return false}return true});
@@ -140,6 +154,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
   return`<div id="ikroot" class="ik-root${IK.full?' ik-full':''}"><div class="ik-hd"><div class="row" style="margin-bottom:10px"><button onclick="IK.back()">← ${esc(NAME[w.k])}</button><span class="mu">${esc(w.sec.n)}</span></div><h1 style="font-size:22px;margin-bottom:12px">${esc(t.n)}</h1>${IK.seg()}</div>${IK.bar()}
   <div class="ik-hd">${IK.txt()}</div><div class="ik-wrap">${IK.svg({s:IK.s},true)}</div>
   <div class="row ik-hd" style="margin-top:10px"><span id="ikst" class="mu">Nieskończona kartka: rysikiem piszesz, palcami przesuwasz i powiększasz (szczypanie) — zapisuje się automatycznie</span><button class="pr" onclick="IK.done()">Gotowe</button></div></div>`}};
+{const r0=render;render=function(){if(document.getElementById('iksvg')&&(IK.cur||IK.tp.size||IK.mp||IK.g)){IK.pendR=1;return}r0()}}
 try{const s=localStorage.getItem('ik.sm'),q=+s;if(s!==null&&q>=0&&q<3)IK.sm=q}catch(x){}
 
 /* ---- podpięcie do edytora notatek ---- */
