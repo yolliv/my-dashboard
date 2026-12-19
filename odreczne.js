@@ -57,7 +57,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
  /* ---- rysowanie ---- */
  pt(e){const r=IK.rr||IK.rc(),V=IK.v,z=r.width/V.w;return[Math.round((V.x+(e.clientX-r.left)/z)*10)/10,Math.round((V.y+(e.clientY-r.top)/z)*10)/10]},
  md(){return .7/((IK.rr.width)/IK.v.w)},
- down(e){IK.rr=IK.rc();const touch=e.pointerType=='touch',t=IK.tool,cap=()=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
+ down(e){try{getSelection().removeAllRanges()}catch(x){}IK.rr=IK.rc();const touch=e.pointerType=='touch',t=IK.tool,cap=()=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
   if(touch){IK.tp.set(e.pointerId,{x:e.clientX,y:e.clientY});cap();e.preventDefault();
    if(!IK.finger||t=='hand'||IK.tp.size>1){IK.cancelStroke();IK.gInit();return}}
   else{if(t=='hand'||e.button==1){e.preventDefault();cap();IK.mp={x:e.clientX,y:e.clientY};return}
@@ -154,6 +154,7 @@ NT.tool='text';
 NT.zoomInk=function(el){const o=document.createElement('div');o.id='ntz';o.className='ov';o.setAttribute('onclick','this.remove()');o.innerHTML='<div class="nt-doc ik-zoom">'+el.innerHTML+'</div>';document.body.appendChild(o)};
 {const t=NT.total;NT.total=function(){return t.call(this)+this.notes().reduce((a,x)=>a+(x.ink?JSON.stringify(x.ink).length:0),0)}}
 {const o=NT.open;NT.open=function(id){this.tool='text';o.call(this,id)}}
+['selectstart','contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target&&e.target.closest&&e.target.closest('#ikroot'))e.preventDefault()},true));
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&IK.full&&document.getElementById('iksvg')){IK.fs(false);return}if((e.key=='Delete'||e.key=='Backspace')&&IK.sel.length&&document.getElementById('iksvg')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();IK.selDel();return}if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^z$/i.test(e.key)&&document.getElementById('iksvg')){e.preventDefault();IK.undo()}});
 
 if(document.head){let css=`
@@ -164,6 +165,7 @@ if(document.head){let css=`
 .ik-svg path.ik-lasso{fill:rgba(106,127,176,.14);stroke:var(--ac);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
 .ik-svg rect.ik-selbox{fill:none;stroke:var(--ac);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
 .ik-svg path.ik-picked{filter:drop-shadow(0 0 3px var(--ac))}
+.ik-root,.ik-root *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.ik-root img{-webkit-user-drag:none}
 .ik-txt{margin-bottom:10px;padding:12px 14px;max-height:40vh;overflow:auto}
 .ik-view{margin-top:12px;cursor:zoom-in;padding:8px}.ik-zoom{background:var(--card);border-radius:14px;padding:12px;width:min(96vw,1100px);max-height:92vh;overflow:auto}
 .ik-root.ik-full{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom))}
