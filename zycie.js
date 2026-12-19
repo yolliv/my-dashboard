@@ -19,19 +19,21 @@ const TYPES={
  dog:{frisbee:['Frisbee','#9DC6E8'],agility:['Agility','#E9B58C'],obed:['Obedience','#E5A9C9'],sheep:['Owce','#A6D2B2'],fit:['Fitness','#E8D795'],oth:['Inny trening','#b8b8c4'],walk:['Dłuższy spacer','#8fd0c4'],int:['Interwały','#E69DA3'],vet:['Weterynarz','#d98a8a']}};
 /* własne rodzaje jednostek: S['lf:types'] {dog:{ov:{id:{n,c}},add:[{id,n,c}]},me:{...}}; wbudowane można edytować (nazwa, kolor), nie usuwać */
 const TYPES0=JSON.parse(JSON.stringify(TYPES));
-function applyTypes(){const C=S['lf:types']||{};['me','dog'].forEach(cal=>{const T=TYPES[cal],cf=C[cal]||{ov:{},add:[]};Object.keys(T).forEach(k=>delete T[k]);
- Object.entries(TYPES0[cal]).forEach(([k,v])=>{const o=(cf.ov||{})[k];T[k]=[o&&o.n?o.n:v[0],o&&o.c?o.c:v[1]]});(cf.add||[]).forEach(a=>{T[a.id]=[a.n,a.c]})})}
+/* czy rodzaj jednostki psa jest treningiem (liczy się do „treningów psa”): domyślnie tak, poza spacerem i weterynarzem; do zmiany w konfiguracji rodzajów */
+const TRK={dog:{}},trDef=k=>!['walk','vet'].includes(k);
+function applyTypes(){const C=S['lf:types']||{};['me','dog'].forEach(cal=>{const T=TYPES[cal],cf=C[cal]||{ov:{},add:[]};Object.keys(T).forEach(k=>delete T[k]);TRK[cal]={};
+ Object.entries(TYPES0[cal]).forEach(([k,v])=>{const o=(cf.ov||{})[k];T[k]=[o&&o.n?o.n:v[0],o&&o.c?o.c:v[1]];TRK[cal][k]=o&&o.tr!=null?!!o.tr:trDef(k)});(cf.add||[]).forEach(a=>{T[a.id]=[a.n,a.c];TRK[cal][a.id]=a.tr!==false})})}
 applyTypes();
 let tys=null;
-function tyOpen(cal){const cf=((S['lf:types']||{})[cal])||{ov:{},add:[]};tys={cal,rows:Object.entries(TYPES0[cal]).map(([k,v])=>({id:k,n:(TYPES[cal][k]||v)[0],c:(TYPES[cal][k]||v)[1],built:1})).concat((cf.add||[]).map(a=>({id:a.id,n:a.n,c:a.c})))};tyRender()}
-function tyRead(){if(!tys||!document.getElementById('ty_0'))return;tys.rows.forEach((r,i)=>{r.n=gv('ty_'+i);r.c=gv('tc_'+i)||r.c})}
-function tyRender(){lfModal(`<h3 style="margin-top:0">Rodzaje jednostek · ${CAL[tys.cal].n}</h3><div class="mu" style="margin-bottom:10px;font-size:12px">Zmień nazwy i kolory albo dodaj własne rodzaje.${tys.cal=='me'?' Rodzaj „Wspinaczka” zachowuje pola na boulderów niezależnie od nazwy.':''}</div>
- ${tys.rows.map((r,i)=>`<div class="f" style="align-items:center;margin-bottom:6px"><input type="color" id="tc_${i}" value="${r.c}" style="width:38px;padding:0;height:32px"><input type="text" id="ty_${i}" value="${esc(r.n)}" style="flex:1" ${r.id=='_'?'':''}>${r.built?'<span class="mu" style="font-size:11px;width:54px">wbudowany</span>':`<button onclick="tyRead();tyDel(${i})" title="Usuń">✕</button>`}</div>`).join('')}
- <button onclick="tyRead();tys.rows.push({id:'u'+uid(),n:'',c:'#9DC6E8'});tyRender()">+ Dodaj własny rodzaj</button>
+function tyOpen(cal){const cf=((S['lf:types']||{})[cal])||{ov:{},add:[]};tys={cal,rows:Object.entries(TYPES0[cal]).map(([k,v])=>({id:k,n:(TYPES[cal][k]||v)[0],c:(TYPES[cal][k]||v)[1],built:1,tr:TRK[cal][k]!==false})).concat((cf.add||[]).map(a=>({id:a.id,n:a.n,c:a.c,tr:a.tr!==false})))};tyRender()}
+function tyRead(){if(!tys||!document.getElementById('ty_0'))return;tys.rows.forEach((r,i)=>{r.n=gv('ty_'+i);r.c=gv('tc_'+i)||r.c;const t=document.getElementById('tt_'+i);if(t)r.tr=t.checked})}
+function tyRender(){lfModal(`<h3 style="margin-top:0">Rodzaje jednostek · ${CAL[tys.cal].n}</h3><div class="mu" style="margin-bottom:10px;font-size:12px">Zmień nazwy i kolory albo dodaj własne rodzaje.${tys.cal=='dog'?' „Trening” decyduje, czy jednostka liczy się do treningów psa (spacer i weterynarz domyślnie nie).':''}${tys.cal=='me'?' Rodzaj „Wspinaczka” zachowuje pola na boulderów niezależnie od nazwy.':''}</div>
+ ${tys.rows.map((r,i)=>`<div class="f" style="align-items:center;margin-bottom:6px"><input type="color" id="tc_${i}" value="${r.c}" style="width:38px;padding:0;height:32px"><input type="text" id="ty_${i}" value="${esc(r.n)}" style="flex:1">${tys.cal=='dog'?`<label class="chk" style="font-size:12px;white-space:nowrap;display:flex;flex-direction:row;align-items:center;gap:5px;flex:none" title="Zaznaczone: liczy się do treningów psa w podsumowaniach"><input type="checkbox" id="tt_${i}" ${r.tr?'checked':''}> trening</label>`:''}${r.built?'<span class="mu" style="font-size:11px;width:54px;flex:none">wbudowany</span>':`<button onclick="tyRead();tyDel(${i})" title="Usuń">✕</button>`}</div>`).join('')}
+ <button onclick="tyRead();tys.rows.push({id:'u'+uid(),n:'',c:'#9DC6E8',tr:true});tyRender()">+ Dodaj własny rodzaj</button>
  <div class="f" style="margin-top:14px"><span class="sp"></span><button class="pr" onclick="tySave()">Zapisz</button></div>`)}
 function tyDel(i){const r=tys.rows[i];if(!confirm('Usunąć rodzaj „'+(r.n||'bez nazwy')+'”? Jednostki tego rodzaju zostaną zamienione na „Inne”.'))return;tys.rows.splice(i,1);tyRender()}
 function tySave(){tyRead();const cal=tys.cal,C=S['lf:types']=S['lf:types']||{},old=((C[cal]||{}).add||[]).map(a=>a.id),ov={},add=[];
- tys.rows.forEach(r=>{const n=r.n.trim();if(r.built){if(n&&(n!=TYPES0[cal][r.id][0]||r.c!=TYPES0[cal][r.id][1]))ov[r.id]={n,c:r.c}}else if(n)add.push({id:r.id,n,c:r.c})});
+ tys.rows.forEach(r=>{const n=r.n.trim();if(r.built){const T0=TYPES0[cal][r.id],ch=(n&&n!=T0[0])||r.c!=T0[1]||(cal=='dog'&&!!r.tr!=trDef(r.id));if(ch){ov[r.id]={n:n||T0[0],c:r.c};if(cal=='dog')ov[r.id].tr=!!r.tr}}else if(n)add.push(cal=='dog'?{id:r.id,n,c:r.c,tr:!!r.tr}:{id:r.id,n,c:r.c})});
  const keep=add.map(a=>a.id),gone=old.filter(id=>!keep.includes(id));
  if(gone.length){PL().forEach(b=>{if(b.cal==cal&&gone.includes(b.kind))b.kind='oth'});SER().forEach(s=>{if(s.cal==cal&&gone.includes(s.kind))s.kind='oth'})}
  C[cal]={ov,add};applyTypes();lfClose();save();render()}
@@ -154,8 +156,8 @@ function lifeGrid(ws,cals,o={}){const HH=o.hh||window.HHD,days=[...Array(7)].map
  return`<div class="cal lgdesk" style="--hh:${HH}px"><div class="dh"></div>${cols.map(c=>c.head).join('')}<div class="tcol" style="height:${(b-a)*HH}px">${hrs}</div>${cols.map(c=>c.body).join('')}</div><div class="lgm">${mob}</div>`}
 
 /* ---- wykres: ile jednostek jakiego rodzaju w tygodniu ---- */
-/* jednostki psa, które NIE są treningami (spacer, weterynarz); reszta — także własne rodzaje — to treningi */
-const isDogTrain=k=>!['walk','vet'].includes(k);
+/* czy jednostka psa jest treningiem — ustawienie przy rodzajach jednostek (TRK) */
+const isDogTrain=k=>TRK.dog[k]!==false;
 function weekCard(cal,ws,tgt){const all=evs(ws,addD(ws,6),cal),T=TYPES[cal],rows=Object.entries(T).map(([k,v])=>{const e=all.filter(x=>x.kind==k&&!isLate(x));return{k,n:v[0],c:v[1],p:e.length,d:e.filter(lfIsDone).length,late:all.filter(x=>x.kind==k&&isLate(x)).length,t:(tgt||{})[k]||0}}).filter(r=>r.p||r.t||r.late),mx=Math.max(1,...rows.map(r=>Math.max(r.p,r.t)));const cnt=r=>cal=='dog'&&!isDogTrain(r.k)?0:1,P=rows.reduce((a,r)=>a+r.p*cnt(r),0),D=rows.reduce((a,r)=>a+r.d*cnt(r),0),oth=cal=='dog'?rows.filter(r=>!cnt(r)):[];
  const miss=rows.filter(r=>r.t>r.p);
  return`<div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Jednostki w tygodniu</h3><span class="mu">${cal=='dog'?'treningi: ':''}${D} zrobione · ${P} zaplanowane${oth.length?` · ${oth.map(r=>r.n.toLowerCase()+' '+r.d+'/'+r.p).join(', ')}`:''}</span></div>${rows.length?rows.map(r=>`<div class="wr"><div class="row"><span><i class="dot" style="background:${r.c}"></i> ${r.n}</span><span class="mu"><b style="color:var(--tx)">${r.d}</b> / ${r.p}${r.t?' · cel '+r.t:''}${r.late?` · <span class="st-bad">${r.late} zaległe</span>`:''}</span></div><div class="wbar"><i style="width:${r.p/mx*100}%;background:${r.c};opacity:.4"></i><i style="width:${r.d/mx*100}%;background:${r.c}"></i>${r.t?`<b style="left:${r.t/mx*100}%" title="cel"></b>`:''}</div></div>`).join(''):'<div class="mu">Brak jednostek w tym tygodniu.</div>'}
