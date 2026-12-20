@@ -82,6 +82,46 @@ begin
 end $$;
 
 -- =====================================================================
+-- Historia zmian ustawień (wersja 9): zanim rekord ustawień zostanie zmieniony, jego poprzednia
+-- wartość trafia do study_history (ostatnie 30 wersji każdego rekordu). Dzięki temu przypadkowe
+-- nadpisanie (np. listy suplementów) da się odtworzyć. Skrypt można uruchamiać wielokrotnie.
+-- =====================================================================
+create table if not exists public.study_history (
+  hid         bigint generated always as identity primary key,
+  user_id     uuid        not null references auth.users(id) on delete cascade,
+  id          text        not null,
+  data        jsonb       not null,
+  deleted     boolean     not null default false,
+  updated_at  timestamptz not null,
+  archived_at timestamptz not null default now()
+);
+create index if not exists study_history_idx on public.study_history (user_id, id, hid desc);
+alter table public.study_history enable row level security;
+drop policy if exists "wlasne: odczyt" on public.study_history;
+create policy "wlasne: odczyt" on public.study_history for select to authenticated
+  using ((select auth.uid()) = user_id);
+revoke all on public.study_history from anon, authenticated;
+grant select on public.study_history to authenticated;
+
+create or replace function public.study_hist() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if (old.data is distinct from new.data or old.deleted is distinct from new.deleted)
+     and pg_column_size(old.data) < 300000 and old.id <> 'x:lf:dogimg' then
+    insert into public.study_history (user_id, id, data, deleted, updated_at)
+      values (old.user_id, old.id, old.data, old.deleted, old.updated_at);
+    delete from public.study_history h
+     where h.user_id = old.user_id and h.id = old.id
+       and h.hid not in (select hid from public.study_history
+                          where user_id = old.user_id and id = old.id order by hid desc limit 30);
+  end if;
+  return null;
+end $$;
+drop trigger if exists study_hist_trg on public.study_settings;
+create trigger study_hist_trg after update on public.study_settings
+  for each row execute function public.study_hist();
+
+-- =====================================================================
 -- TEST IZOLACJI KONT (opcjonalnie, w SQL Editor, po założeniu dwóch kont):
 --   1) Authentication → Users: skopiuj UUID konta A i konta B.
 --   2) Uruchom (podmień UUID):

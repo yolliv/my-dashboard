@@ -31,6 +31,12 @@ function prep(){ // uzupełnia brakujące id i pozycje (nic widocznego nie zmien
  const pos=l=>{let m=-1;l.forEach(x=>{if(x._p!=null&&x._p>m)m=x._p});l.forEach(x=>{if(x._p==null)x._p=++m})};
  const ss=new Set(),ts=new Set();
  Object.values(S.syl||{}).forEach(secs=>{pos(secs);uq(secs,ss);secs.forEach(s=>{s.t=s.t||[];pos(s.t);uq(s.t,ts)})})}
+/* Świeżo utworzona, pusta wartość domyślna (LF.ref tworzy ją przy samym otwarciu zakładki) NIE jest zmianą użytkownika
+   i nie może trafić do chmury — inaczej urządzenie, które nie zdążyło pobrać danych, nadpisałoby je pustką
+   (tak znikały suplementy i leki). Prawdziwa zmiana (dowolne pole inne niż domyślne) synchronizuje się jak dotąd. */
+const LFDEF={'lf:hl':{supp:[],scale:'font'},'lf:dog':{name:'',birth:'',weights:[],vacc:[],vet:[],tgt:{}},'lf:fin':{cfg:[],red:90,amb:70},'lf:trips':{sel:'',list:[]},'lf:todo':{items:[]},'lf:dogimg':{src:''},'lf:wrev':{},'lf:debts':[],'lf:types':{}};
+function pristine(k,v){let d=LFDEF[k];if(d===undefined){const m=/^lf:(tx|climb|done|supp|snote)(:|$)/.exec(k);if(!m)return false;d={tx:[],climb:[],done:{},supp:{},snote:{t:'',x:0}}[m[1]]}
+ try{return cj(v)===cj(d)}catch(e){return false}}
 function flat(){prep();const R={};KINDS.forEach(k=>R[k]={});
  const add=(k,id,o)=>{R[k][id]={o,h:hs(cj(o))}};
  (S.sessions||[]).forEach(x=>add('sessions',x.id,x));(S.plan||[]).forEach(x=>add('plan_blocks',x.id,x));(S.series||[]).forEach(x=>add('series',x.id,x));(S.books||[]).forEach(x=>add('books',x.id,x));(S.notes||[]).forEach(x=>add('notes',x.id,x));
@@ -40,7 +46,7 @@ function flat(){prep();const R={};KINDS.forEach(k=>R[k]={});
  add('settings','theme',{v:S.theme});add('settings','active',{v:S.active});
  Object.entries(S.cur||{}).forEach(([k,v])=>add('settings','cur:'+k,{v}));Object.entries(S.tagMap||{}).forEach(([k,v])=>add('settings','tag:'+k,{v}));
  Object.entries(S.bak||{}).forEach(([k,v])=>add('settings','bak:'+k,{v}));
- Object.keys(S).filter(k=>!SK.includes(k)).forEach(k=>add('settings','x:'+k,{v:S[k]}));
+ Object.keys(S).filter(k=>!SK.includes(k)&&!pristine(k,S[k])).forEach(k=>add('settings','x:'+k,{v:S[k]}));
  return R}
 function unflat(R){const vals=k=>Object.values(R[k]).map(x=>x.o),srt=(a,f)=>a.sort(f);
  S.sessions=srt(vals('sessions'),(a,b)=>(a.s||'')<(b.s||'')?-1:(a.s||'')>(b.s||'')?1:nat(a.id,b.id));
