@@ -33,7 +33,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
  clearAll(){if(!IK.s.length)return;if(!confirm('Wyczyścić całe pismo odręczne w tej notatce?\n\nW tej sesji możesz to jeszcze cofnąć (przycisk ↶).'))return;IK.snap();IK.s=[];IK.sel=[];IK.redraw();IK.save();IK.ui()},
  /* ---- widok: przesuwanie i powiększanie nieskończonego płótna ---- */
  rc(){const v=document.getElementById('iksvg');return v?v.getBoundingClientRect():null},
- apply(){const v=document.getElementById('iksvg');if(!v)return;const r=v.getBoundingClientRect();if(!r.width||!r.height)return;IK.rr=r;
+ apply(){const v=document.getElementById('iksvg');if(!v)return;document.body.classList.add('ik-on');const r=v.getBoundingClientRect();if(!r.width||!r.height)return;IK.rr=r;
   if(IK.ro&&IK.roEl!==v){IK.ro.disconnect();IK.ro=null}
   if(!IK.ro&&window.ResizeObserver){IK.ro=new ResizeObserver(()=>IK.apply());IK.ro.observe(v);IK.roEl=v}
   const V=IK.v,z=r.width/V.w,h=r.height/z;v.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${h}`);
@@ -154,7 +154,13 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
   return`<div id="ikroot" class="ik-root${IK.full?' ik-full':''}"><div class="ik-hd"><div class="row" style="margin-bottom:10px"><button onclick="IK.back()">← ${esc(NAME[w.k])}</button><span class="mu">${esc(w.sec.n)}</span></div><h1 style="font-size:22px;margin-bottom:12px">${esc(t.n)}</h1>${IK.seg()}</div>${IK.bar()}
   <div class="ik-hd">${IK.txt()}</div><div class="ik-wrap">${IK.svg({s:IK.s},true)}</div>
   <div class="row ik-hd" style="margin-top:10px"><span id="ikst" class="mu">Nieskończona kartka: rysikiem piszesz, palcami przesuwasz i powiększasz (szczypanie) — zapisuje się automatycznie</span><button class="pr" onclick="IK.done()">Gotowe</button></div></div>`}};
-{const r0=render;render=function(){if(document.getElementById('iksvg')&&(IK.cur||IK.tp.size||IK.mp||IK.g)){IK.pendR=1;return}r0()}}
+{const r0=render;render=function(){if(document.getElementById('iksvg')&&(IK.cur||IK.tp.size||IK.mp||IK.g)){IK.pendR=1;return}r0();if(!document.getElementById('iksvg'))document.body.classList.remove('ik-on')}}
+/* Podczas pisania nic na stronie nie może się zaznaczać ani otwierać menu (dłoń na ekranie, długie przytrzymanie, dwuklik). */
+document.addEventListener('selectionchange',()=>{if(!document.body.classList.contains('ik-on'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;const s=getSelection();if(s&&!s.isCollapsed)s.removeAllRanges()});
+/* dotyk dłoni na pasku narzędzi tuż po pisaniu rysikiem nie może przełączać narzędzi ani klikać przycisków */
+document.addEventListener('pointerdown',e=>{if(e.pointerType=='pen'){IK.lastPen=Date.now();return}
+ if(e.pointerType=='touch'&&document.getElementById('iksvg')&&(IK.cur&&IK.ct=='pen'||IK.lastPen&&Date.now()-IK.lastPen<700)){IK.palm=Date.now();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(IK.palm&&Date.now()-IK.palm<900&&document.getElementById('iksvg')){e.stopPropagation();e.preventDefault()}},true);
 try{const s=localStorage.getItem('ik.sm'),q=+s;if(s!==null&&q>=0&&q<3)IK.sm=q}catch(x){}
 
 /* ---- podpięcie do edytora notatek ---- */
@@ -169,7 +175,7 @@ NT.tool='text';
 NT.zoomInk=function(el){const o=document.createElement('div');o.id='ntz';o.className='ov';o.setAttribute('onclick','this.remove()');o.innerHTML='<div class="nt-doc ik-zoom">'+el.innerHTML+'</div>';document.body.appendChild(o)};
 {const t=NT.total;NT.total=function(){return t.call(this)+this.notes().reduce((a,x)=>a+(x.ink?JSON.stringify(x.ink).length:0),0)}}
 {const o=NT.open;NT.open=function(id){this.tool='text';o.call(this,id)}}
-['selectstart','contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target&&e.target.closest&&e.target.closest('#ikroot'))e.preventDefault()},true));
+['selectstart','contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(!document.body.classList.contains('ik-on'))return;const a=e.target&&e.target.closest?e.target:null;if(a&&a.closest('input,textarea,select'))return;e.preventDefault()},true));
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&IK.full&&document.getElementById('iksvg')){IK.fs(false);return}if((e.key=='Delete'||e.key=='Backspace')&&IK.sel.length&&document.getElementById('iksvg')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();IK.selDel();return}if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^z$/i.test(e.key)&&document.getElementById('iksvg')){e.preventDefault();IK.undo()}});
 
 if(document.head){let css=`
@@ -180,6 +186,7 @@ if(document.head){let css=`
 .ik-svg path.ik-lasso{fill:rgba(106,127,176,.14);stroke:var(--ac);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
 .ik-svg rect.ik-selbox{fill:none;stroke:var(--ac);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
 .ik-svg path.ik-picked{filter:drop-shadow(0 0 3px var(--ac))}
+body.ik-on,body.ik-on *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}body.ik-on input,body.ik-on textarea{-webkit-user-select:text;user-select:text}body.ik-on{touch-action:manipulation;overscroll-behavior:none}
 .ik-root,.ik-root *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.ik-root img{-webkit-user-drag:none}
 .ik-txt{margin-bottom:10px;padding:12px 14px;max-height:40vh;overflow:auto}
 .ik-view{margin-top:12px;cursor:zoom-in;padding:8px}.ik-zoom{background:var(--card);border-radius:14px;padding:12px;width:min(96vw,1100px);max-height:92vh;overflow:auto}
