@@ -3,7 +3,7 @@
    albo „w większości opanowany” sprzed 30+ dni) oraz nowy (nierozpoczęty, od początku listy). Tematy „opanowane” nie są polecane.
    Nic się nie zapisuje samo: polecenia są liczone na bieżąco, a przypisanie tematu do bloku to Twoja decyzja (klik). */
 const REC_REV_DAYS=30;
-let RC={},recOpen=true,recMore={};
+let RC={},recOpen=false,recMore={};
 const RWHY={cont:['Kontynuuj','●'],rev:['Powtórka','↻'],nw:['Nowy','✦']};
 function recList(subj){
  if(RC.l&&RC.l[subj])return RC.l[subj];
@@ -44,7 +44,7 @@ function recCard(ws){
  return`<details class="card recbox" ${recOpen?'open':''} ontoggle="recOpen=this.open"><summary><b>Polecane tematy na ten tydzień</b> <span class="mu">— od początku podstawy, bez opanowanych</span></summary>
   <div class="mu" style="margin:8px 0 10px"><span class="rec-cont">● Kontynuuj</span> (w trakcie) · <span class="rec-rev">↻ Powtórka</span> (wymaga powtórki lub opanowany 30+ dni temu) · <span class="rec-nw">✦ Nowy</span> (kolejny nierozpoczęty). Kliknij temat, żeby dodać blok nauki. Bloki bez tematu w kalendarzu pokazują kolejne polecane tematy jako <i>↳</i>.</div>${rows.join('')}</details>`}
 /* podpięcie do planera */
-{const b=planWeek;planWeek=function(ws){return recCard(ws)+b(ws)}}
+{const b=planWeek;planWeek=function(ws){return b(ws)+recCard(ws)}}
 {const b=render;render=function(){RC={};return b.apply(this,arguments)}}
 {const b=dmHtml;dmHtml=function(){let h=b();if(!mdet)return h;const e=evOf(mdet.key,mdet.d);if(!e||e.kind!='study'||e.top)return h;
  const doneN=doneMin(e.key),L=recList(e.subj).slice(0,4);if(doneN||!L.length)return h;
