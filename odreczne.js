@@ -138,6 +138,8 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
  selScale(f){if(!IK.sel.length)return;const b=IK.bbox(IK.sel);if(!b)return;IK.snap();const ox=b[0],oy=b[1],m=new Map();
   IK.s=IK.s.map(z=>{if(!IK.sel.includes(z))return z;const n=[z[0],z[1],Math.max(.5,Math.round(+z[2]*f*10)/10),z[3].map((v,i)=>Math.round(((i%2?v-oy:v-ox)*f+(i%2?oy:ox))*10)/10)];m.set(z,n);return n});
   IK.sel=IK.sel.map(z=>m.get(z));IK.redraw();IK.save()},
+ /* po scaleniu z chmurą: edytor bbieżącej notatki dostaje połączony stan */
+ adopt(id){if(IK.id!=id||!document.getElementById('iksvg'))return;const n=NT.find(id),k=n&&n.ink;if(!k)return;IK.s=Array.isArray(k.s)?k.s.filter(IK.ok):[];IK.sel=[];if(IK.cv){CV.load(k);CV.render()}IK.redraw()},
  selDel(){if(!IK.sel.length)return;IK.snap();IK.s=IK.s.filter(z=>!IK.sel.includes(z));IK.sel=[];IK.redraw();IK.save();IK.ui()},
  selDup(){if(!IK.sel.length)return;IK.snap();const cp=IK.sel.map(z=>[z[0],z[1],z[2],z[3].map(v=>Math.round((v+30)*10)/10)]);IK.s.push(...cp);IK.sel=cp;IK.redraw();IK.save()},
  selClear(){IK.sel=[];IK.drawSel();IK.ui()},

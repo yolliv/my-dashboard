@@ -102,7 +102,26 @@ async function pullAll(full){const since=full?null:st.cursor,rows={};let max=nul
  if(max){const c=new Date(Date.parse(max)-12e4).toISOString();if(!st.cursor||c>st.cursor)st.cursor=c}return rows}
 function fromRows(rows){const R={},snap=mk();KINDS.forEach(k=>{R[k]={};rows[k].forEach(r=>{const ua=Date.parse(r.updated_at);
  if(r.deleted)snap[k][r.id]={d:1,ua};else{const h=hs(cj(r.data));R[k][r.id]={o:r.data,h};snap[k][r.id]={h,ua}}})});return{R,snap}}
+/* notatki z rysunkiem: jeśli ta sama notatka zmieniła się w chmurze (inne urządzenie) od naszej ostatniej synchronizacji,
+   nie nadpisujemy jej w całości — łączymy kreski i bloki tekstu (nic nie ginie; cofnięte wymazanie może wrócić) */
+function mergeInk(me,th){let ch=false;const ti=th&&th.ink;if(!ti)return false;me.ink=me.ink||{};const mi=me.ink;
+ const ms=Array.isArray(mi.s)?mi.s:[],ts=Array.isArray(ti.s)?ti.s:[],seen=new Set(ms.map(cj)),add=ts.filter(z=>!seen.has(cj(z)));
+ if(add.length){mi.s=[...ms,...add];ch=true}
+ const mb=Array.isArray(mi.tb)?mi.tb:[],tb=Array.isArray(ti.tb)?ti.tb:[],ids=new Set(mb.map(b=>b.id)),ab=tb.filter(b=>b&&!ids.has(b.id));
+ if(ab.length){mi.tb=[...mb,...ab];ch=true}
+ if(!mi.v&&ti.v){mi.v=ti.v;ch=true}
+ if(!me.h&&th.h){me.h=th.h;ch=true}
+ return ch}
+async function mergeNotes(d,R){let n=0;
+ for(const[k,id,l]of d){if(k!='notes'||l.d||!R.notes[id])continue;const me=R.notes[id].o;if(!me.ink)continue;
+  const s=st.snap.notes[id];
+  const{data:rr,error}=await st.sb.from(T('notes')).select('data,updated_at,deleted').eq('user_id',st.uid).eq('id',id).maybeSingle();
+  if(error||!rr||rr.deleted||!rr.data)continue;if(s&&!s.d&&Date.parse(rr.updated_at)<=s.ua)continue;
+  if(hs(cj(rr.data))===R.notes[id].h)continue;
+  if(mergeInk(me,rr.data)){R.notes[id].h=hs(cj(me));l.h=R.notes[id].h;n++;if(window.IK&&IK.adopt)IK.adopt(id)}}
+ if(n){cacheSave();try{toast('Połączono zmiany notatki z innego urządzenia')}catch(e){}}}
 async function push(){const R=flat();stamp(R);cacheSave();const d=dirty();if(!d.length)return;
+ await mergeNotes(d,R);
  for(const k of KINDS){const rows=d.filter(x=>x[0]==k);
   for(let i=0;i<rows.length;i+=200){const part=rows.slice(i,i+200);
    const body=part.map(([k,id,l])=>({user_id:st.uid,id,data:l.d?{}:R[k][id].o,deleted:!!l.d,updated_at:new Date(l.ua).toISOString()}));
