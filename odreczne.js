@@ -56,6 +56,8 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
  gMove(){const P=[...IK.tp.values()],g=IK.g;if(!g||P.length!=g.n){IK.gInit();return}IK.rr=IK.rc();
   const cx=P.reduce((a,p)=>a+p.x,0)/P.length,cy=P.reduce((a,p)=>a+p.y,0)/P.length;IK.panBy(cx-g.cx,cy-g.cy);
   if(P.length>1&&g.d>0){const d=Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y);if(d>0)IK.zoomAt(cx,cy,d/g.d);g.d=d}g.cx=cx;g.cy=cy;if(IK.tap&&Math.hypot(cx-IK.tap.x,cy-IK.tap.y)>8)IK.tap.mv=1},
+ /* dwa szybkie dotknięcia palcem = cofnij ostatnią zmianę */
+ dbl(tp){const now=Date.now(),l=IK.lt;if(l&&now-l.t<380&&Math.hypot(tp.x-l.x,tp.y-l.y)<60){IK.lt=null;IK.undo()}else IK.lt={t:now,x:tp.x,y:tp.y}},
  cancelStroke(){const c=IK.cur;if(!c)return;if(c[3]){const i=IK.s.indexOf(c);if(i>=0)IK.s.splice(i,1);IK.hist.pop();IK.redraw()}
   else if(c.erase){if(!IK.changed)IK.hist.pop()}else if(c.drag){IK.hist.pop();IK.drawSel()}else if(c.lasso){const o=document.getElementById('ikov');if(o)o.innerHTML=''}
   IK.cur=null;IK.el=null;IK.changed=false},
@@ -70,11 +72,11 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
   now=Date.now();
   if(!touch&&e.pointerType=='pen')IK.lastPen=now;
   /* odrzucanie dłoni: dotknięcia w trakcie pisania rysikiem i tuż po nim są ignorowane */
-  if(touch&&(IK.lastPen&&now-IK.lastPen<700||IK.cur&&IK.ct=='pen'))return;
+  if(touch&&(IK.lastPen&&now-IK.lastPen<400||IK.cur&&IK.ct=='pen'))return;
   if(IK.cur&&!touch)IK.finish();IK.ct=e.pointerType;
   cap=()=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
   if(touch){IK.tp.set(e.pointerId,{x:e.clientX,y:e.clientY});cap();e.preventDefault();
-   if(!IK.finger||t=='hand'||t=='text'||IK.tp.size>1){IK.cancelStroke();IK.gInit();IK.tap=t=='text'&&IK.tp.size==1?{x:e.clientX,y:e.clientY,mv:0}:null;return}}
+   if(!IK.finger||t=='hand'||t=='text'||IK.tp.size>1){IK.cancelStroke();IK.gInit();IK.tap=IK.tp.size==1?{x:e.clientX,y:e.clientY,mv:0}:null;return}}
   else{if(t=='hand'||t=='text'||e.button==1){e.preventDefault();cap();IK.mp={x:e.clientX,y:e.clientY};IK.tap=t=='text'?{x:e.clientX,y:e.clientY,mv:0}:null;return}
    if(e.button!==0&&e.pointerType=='mouse')return;e.preventDefault();cap()}
   const p=IK.pt(e);
@@ -102,7 +104,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
    if(Math.hypot(qx-lx,qy-ly)<IK.md())continue;a.push(qx,qy)}
   if(c.lasso)IK.drawLasso();else if(c.drag)IK.dragTo();else if(!c.erase&&IK.el)IK.el.setAttribute('d',IK.d(c[3]))},
  up0(e){const touch=e.pointerType=='touch';if(e.pointerType=='pen')IK.lastPen=Date.now();if(touch)IK.tp.delete(e.pointerId);
-  if(IK.g&&touch){if(!IK.tp.size){const tp=IK.tap;IK.tap=null;IK.g=null;IK.save();IK.ui();if(tp&&!tp.mv&&IK.tool=='text')CV.tapAt(tp.x,tp.y)}else{IK.tap=null;IK.gInit()}return}
+  if(IK.g&&touch){if(!IK.tp.size){const tp=IK.tap;IK.tap=null;IK.g=null;IK.save();IK.ui();if(tp&&!tp.mv){if(IK.tool=='text')CV.tapAt(tp.x,tp.y);else IK.dbl(tp)}}else{IK.tap=null;IK.gInit()}return}
   if(IK.mp&&!touch){IK.mp=null;IK.save();const tp=IK.tap;IK.tap=null;if(tp&&!tp.mv&&IK.tool=='text')CV.tapAt(e.clientX,e.clientY);return}
   const c=IK.cur;if(!c)return;const el=IK.el;IK.cur=null;IK.el=null;
   if(c.erase){if(!IK.changed)IK.hist.pop();IK.changed=false;IK.save();return}
@@ -164,7 +166,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
 document.addEventListener('selectionchange',()=>{if(!document.body.classList.contains('ik-on'))return;const a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.closest&&a.closest('.tb-ed')))return;const s=getSelection();if(s&&!s.isCollapsed)s.removeAllRanges()});
 /* dotyk dłoni na pasku narzędzi tuż po pisaniu rysikiem nie może przełączać narzędzi ani klikać przycisków */
 document.addEventListener('pointerdown',e=>{if(e.pointerType=='pen'){IK.lastPen=Date.now();return}
- if(e.pointerType=='touch'&&document.getElementById('iksvg')&&(IK.cur&&IK.ct=='pen'||IK.lastPen&&Date.now()-IK.lastPen<700)){IK.palm=Date.now();e.preventDefault()}},true);
+ if(e.pointerType=='touch'&&document.getElementById('iksvg')&&(IK.cur&&IK.ct=='pen'||IK.lastPen&&Date.now()-IK.lastPen<400)){IK.palm=Date.now();e.preventDefault()}},true);
 document.addEventListener('click',e=>{if(IK.palm&&Date.now()-IK.palm<900&&document.getElementById('iksvg')){e.stopPropagation();e.preventDefault()}},true);
 try{const s=localStorage.getItem('ik.sm'),q=+s;if(s!==null&&q>=0&&q<3)IK.sm=q}catch(x){}
 
