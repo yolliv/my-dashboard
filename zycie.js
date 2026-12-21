@@ -141,7 +141,7 @@ let LFEV={};
 function trChips(d,o,i){if(!o||!o.trips||typeof TRIP=='undefined')return'';
  return TRIP.G().list.filter(t=>t.from&&t.from<=d&&d<=(t.to||t.from)).map(t=>`<span class="trb" title="Wyjazd: ${esc(t.name||t.dest)}" onclick="event.stopPropagation();TRIP.D().sel='${t.id}';go('trip')">✈${d==t.from||i==0?' '+esc(t.name||t.dest):''}</span>`).join('')}
 function lifeGrid(ws,cals,o={}){const HH=o.hh||window.HHD,days=[...Array(7)].map((_,i)=>addD(ws,i)),all=evs(ws,addD(ws,6),'*').filter(e=>cals.includes(e.cal));
- const sub=e=>{if(e.cal!='study')return'';const t=subN(e);return t?'<br><span>'+esc(t)+'</span>':(typeof recFor=='function'&&recFor(e)?'<br>'+recTag(recFor(e)):'')};
+ const sub=e=>{if(e.cal!='study')return'';const t=calSub(e);return t?'<br><span>'+esc(t)+'</span>':(typeof recFor=='function'&&recFor(e)?'<br>'+recTag(recFor(e)):'')};
  const color=e=>o.mono?CAL[e.cal].c:(e.cal=='study'?CAL.study.c:tyOf(e)[1]),label=e=>e.cal=='study'?ttl(e):(e.n||tyOf(e)[0]);
  LFEV={};all.forEach(e=>LFEV[e.cal+'|'+e.key+'|'+e.d]=e);
  let a=7,b=21;all.forEach(e=>{a=Math.min(a,Math.floor(t2m(e.t)/60));b=Math.max(b,Math.min(24,Math.ceil((t2m(e.t)+e.m)/60)))});
