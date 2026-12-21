@@ -104,7 +104,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
    if(Math.hypot(qx-lx,qy-ly)<IK.md())continue;a.push(qx,qy)}
   if(c.lasso)IK.drawLasso();else if(c.drag)IK.dragTo();else if(!c.erase&&IK.el)IK.el.setAttribute('d',IK.d(c[3]))},
  up0(e){const touch=e.pointerType=='touch';if(e.pointerType=='pen')IK.lastPen=Date.now();if(touch)IK.tp.delete(e.pointerId);
-  if(IK.g&&touch){if(!IK.tp.size){const tp=IK.tap;IK.tap=null;IK.g=null;IK.save();IK.ui();if(tp&&!tp.mv){if(IK.tool=='text')CV.tapAt(tp.x,tp.y);else IK.dbl(tp)}}else{IK.tap=null;IK.gInit()}return}
+  if(IK.g&&touch){if(!IK.tp.size){const tp=IK.tap;IK.tap=null;IK.g=null;IK.save();IK.ui();if(tp&&!tp.mv){if(IK.tool=='text')CV.tapAt(tp.x,tp.y);else if(!(IK.cv&&CV.hitEdit(tp.x,tp.y)))IK.dbl(tp)}}else{IK.tap=null;IK.gInit()}return}
   if(IK.mp&&!touch){IK.mp=null;IK.save();const tp=IK.tap;IK.tap=null;if(tp&&!tp.mv&&IK.tool=='text')CV.tapAt(e.clientX,e.clientY);return}
   const c=IK.cur;if(!c)return;const el=IK.el;IK.cur=null;IK.el=null;
   if(c.erase){if(!IK.changed)IK.hist.pop();IK.changed=false;IK.save();return}

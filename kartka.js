@@ -30,6 +30,10 @@ const CV={tb:[],burst:0,bt:0,dirty:0,
  drop(id){CV.tb=CV.tb.filter(b=>b.id!=id);const bx=document.querySelector(`#cvt .tb[data-id="${id}"]`);if(bx)bx.remove();CV.hint()},
  key(e){const m=e.ctrlKey||e.metaKey;if(m&&/^[zy]$/i.test(e.key))return;if(e.key=='Escape'){e.target.blur();return}NT.key(e)},
  /* ---- bloki: dodawanie, przesuwanie, szerokość, usuwanie ---- */
+ /* dotknięcie palcem istniejącego bloku w dowolnym narzędziu → tryb tekstu i kursor w tym miejscu */
+ hitEdit(x,y){const bx=[...document.querySelectorAll('#cvt .tb')].find(el=>{const r=el.querySelector('.tb-ed').getBoundingClientRect();return x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6});if(!bx)return false;
+  IK.set('tool','text');const ed=bx.querySelector('.tb-ed');ed.focus({preventScroll:true});
+  try{let r=document.caretRangeFromPoint?document.caretRangeFromPoint(x,y):null;if(!r||!ed.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(ed);r.collapse(false)}const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}return true},
  tapAt(cx,cy){const r=IK.rc();if(!r)return;const z=r.width/IK.v.w,b={id:'b'+uid(),x:Math.round(IK.v.x+(cx-r.left)/z),y:Math.round(IK.v.y+(cy-r.top)/z),w:Math.round(Math.min(700,Math.max(200,IK.v.w*.5))),h:''};
   CV.flush();CV.tb.push(b);CV.render();const ed=document.querySelector(`#cvt .tb[data-id="${b.id}"] .tb-ed`);if(ed)ed.focus();CV.hint()},
  mv(e,id,rz){e.preventDefault();e.stopPropagation();const b=CV.tb.find(x=>x.id==id);if(!b)return;CV.flush();IK.snap();
