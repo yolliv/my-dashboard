@@ -45,7 +45,7 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
  isEmpty(h){const d=document.createElement('div');d.innerHTML=h;return !d.textContent.trim()&&!d.querySelector('img,hr,details')},
 
  /* ---------- zapis ---------- */
- input(){this.norm();this.dirty=true;clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),700);clearTimeout(this.sn);this.sn=setTimeout(()=>this.snap(),450);const s=document.getElementById('ntst');if(s)s.textContent='Zapisywanie…'},
+ input(){if(this.cvOn())return CV.tbInput(this.act);this.norm();this.dirty=true;clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),700);clearTimeout(this.sn);this.sn=setTimeout(()=>this.snap(),450);const s=document.getElementById('ntst');if(s)s.textContent='Zapisywanie…'},
  /* final=true: wyjście z edytora. Pusta treść NIGDY nie kasuje zapisanej notatki bez potwierdzenia. */
  flush(final){clearTimeout(this.tm);const ed=document.getElementById('ned');if(!ed||!this.dirty)return;
   const id=ed.dataset.tid,h=this.clean(ed.innerHTML),L=this.notes(),r=L.find(x=>x.id==id),st=document.getElementById('ntst');
@@ -61,20 +61,20 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
  /* ---------- historia zmian (cofnij / ponów) ---------- */
  hEnc(h){return h.replace(/src="(data:image\/[^"]+)"/g,(m,s)=>{let i=this.imgs.get(s);if(i===undefined){i=this.imgList.push(s)-1;this.imgs.set(s,i)}return'src="#'+i+'"'})},
  hDec(h){return h.replace(/src="#(\d+)"/g,(m,i)=>'src="'+this.imgList[+i]+'"')},
- caretOff(){const ed=document.getElementById('ned'),s=getSelection();if(!ed||!s.rangeCount||!ed.contains(s.anchorNode))return null;const r=document.createRange();r.setStart(ed,0);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length},
- setCaret(off){const ed=document.getElementById('ned');if(!ed||off==null)return;const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let n,left=off;
+ caretOff(){const ed=this.ed(),s=getSelection();if(!ed||!s.rangeCount||!ed.contains(s.anchorNode))return null;const r=document.createRange();r.setStart(ed,0);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length},
+ setCaret(off){const ed=this.ed();if(!ed||off==null)return;const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let n,left=off;
   while(n=tw.nextNode()){if(left<=n.nodeValue.length){const r=document.createRange();r.setStart(n,left);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}left-=n.nodeValue.length}},
- snap(){const ed=document.getElementById('ned');if(!ed)return;const h=this.hEnc(ed.innerHTML);if(this.hp>=0&&this.hist[this.hp].h===h)return;
+ snap(){if(this.cvOn())return CV.pre();const ed=this.ed();if(!ed)return;const h=this.hEnc(ed.innerHTML);if(this.hp>=0&&this.hist[this.hp].h===h)return;
   this.hist=this.hist.slice(0,this.hp+1);this.hist.push({h,c:this.caretOff()});if(this.hist.length>80)this.hist.shift();this.hp=this.hist.length-1},
- applyHist(e){const ed=document.getElementById('ned');if(!ed)return;ed.innerHTML=this.hDec(e.h);ed.focus();this.setCaret(e.c);this.dirty=true;clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),700)},
- undo(){this.snap();if(this.hp>0){this.hp--;this.applyHist(this.hist[this.hp])}else toast('Nie ma już zmian do cofnięcia')},
- redo(){if(this.hp<this.hist.length-1){this.hp++;this.applyHist(this.hist[this.hp])}else toast('Nie ma zmian do ponowienia')},
+ applyHist(e){const ed=this.ed();if(!ed)return;ed.innerHTML=this.hDec(e.h);ed.focus();this.setCaret(e.c);this.dirty=true;clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),700)},
+ undo(){if(this.cvOn())return IK.undo();this.snap();if(this.hp>0){this.hp--;this.applyHist(this.hist[this.hp])}else toast('Nie ma już zmian do cofnięcia')},
+ redo(){if(this.cvOn())return IK.redo();if(this.hp<this.hist.length-1){this.hp++;this.applyHist(this.hist[this.hp])}else toast('Nie ma zmian do ponowienia')},
  key(e){const m=e.ctrlKey||e.metaKey;
   if(m&&e.shiftKey&&(e.key=='ArrowUp'||e.key=='ArrowDown')){e.preventDefault();const b=this.caretBlock();if(b){this.snap();if(this.mv(b,e.key=='ArrowUp'?-1:1)){this.input();this.snap();this.focusIn(b,true);this.placeH(b)}}return}
   if(m&&!e.altKey&&/^z$/i.test(e.key)){e.preventDefault();e.shiftKey?this.redo():this.undo();return}
   if(m&&!e.altKey&&/^y$/i.test(e.key)){e.preventDefault();this.redo();return}
   const s=getSelection();let n=s.anchorNode;n=n&&(n.nodeType==3?n.parentNode:n);if(!n||!n.closest)return;
-  if(e.key=='Tab'&&n.closest('#ned li')){e.preventDefault();this.indent(e.shiftKey);return}
+  if(e.key=='Tab'&&n.closest('#ned li,.tb-ed li')){e.preventDefault();this.indent(e.shiftKey);return}
   const sm=n.closest('summary');if(e.key=='Enter'&&!e.shiftKey&&sm){e.preventDefault();const d=sm.parentNode;d.open=true;let nx=sm.nextElementSibling;
    if(!nx){nx=document.createElement('p');nx.innerHTML='<br>';d.appendChild(nx)}const r=document.createRange();r.setStart(nx,0);r.collapse(true);s.removeAllRanges();s.addRange(r);this.input()}},
  /* klik w tekst tytułu zwijanego punktu ma ustawiać kursor, a nie zwijać; zwija tylko trójkąt po lewej */
@@ -82,10 +82,10 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
 
  /* ---------- polecenia edytora ---------- */
  /* przywraca zaznaczenie TYLKO jeśli edytor je zgubił (lista stylów, okienko linku, dotyk) */
- prep(){const ed=document.getElementById('ned');if(!ed)return null;const s=getSelection(),ok=document.activeElement===ed&&s.rangeCount&&ed.contains(s.anchorNode);
+ prep(){const ed=this.ed();if(!ed)return null;const s=getSelection(),ok=document.activeElement===ed&&s.rangeCount&&ed.contains(s.anchorNode);
   if(!ok){ed.focus();if(this.sel){s.removeAllRanges();s.addRange(this.sel.cloneRange())}}return ed},
  /* polecenia zmieniające blok potrafią przenieść kursor na początek wiersza — odtwarzamy jego miejsce w tekście */
- keepCaret(fn){const s=getSelection(),ed=document.getElementById('ned');if(!ed||!s.rangeCount||!s.isCollapsed){fn();return}
+ keepCaret(fn){const s=getSelection(),ed=this.ed();if(!ed||!s.rangeCount||!s.isCollapsed){fn();return}
   const r=s.getRangeAt(0),BL='p,div,li,h2,h3,blockquote,pre';let b=r.startContainer;b=b.nodeType==3?b.parentNode:b;b=b.closest(BL);if(!b||!ed.contains(b))b=ed;
   const rr=document.createRange();rr.setStart(r.startContainer,r.startOffset);rr.setEnd(b,b.childNodes.length);const after=rr.toString().length;
   fn();const s2=getSelection();if(!s2.rangeCount)return;let n=s2.getRangeAt(0).startContainer;n=n.nodeType==3?n.parentNode:n;let nb=n.closest(BL);if(!nb||!ed.contains(nb))nb=ed;
@@ -95,7 +95,7 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
   const run=()=>document.execCommand(c,false,v==null?null:v);if(/^(insertUnorderedList|insertOrderedList|formatBlock|indent|outdent)$/.test(c))this.keepCaret(run);else run();this.input();this.snap()},
  block(tag){this.cmd('formatBlock','<'+tag+'>')},
  indent(out){const ed=this.prep();if(!ed)return;const s=getSelection();let n=s.anchorNode;n=n&&(n.nodeType==3?n.parentNode:n);
-  if(!n||!n.closest||!n.closest('#ned li')){toast('Wcięcie działa na listach — zamień wiersz w listę punktowaną lub numerowaną');return}this.cmd(out?'outdent':'indent')},
+  if(!n||!n.closest||!n.closest('#ned li,.tb-ed li')){toast('Wcięcie działa na listach — zamień wiersz w listę punktowaną lub numerowaną');return}this.cmd(out?'outdent':'indent')},
  /* kolory: kind 'mark' (zakreślacz, klasy h1–h5) albo 'span' (kolor tekstu, klasy c1–c5); cls=null usuwa kolor z zaznaczenia */
  paint(kind,cls){const ed=this.prep();if(!ed)return;const s=getSelection();if(!s.rangeCount||s.isCollapsed){toast('Zaznacz tekst, który chcesz '+(cls?'pokolorować':'odbarwić'));return}
   this.snap();const r=s.getRangeAt(0),SEL=kind=='mark'?'mark':'span[class]',tagN=kind=='mark'?'mark':'span';
@@ -118,7 +118,7 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
  details(){const ed=this.prep();if(!ed)return;this.snap();const s=getSelection();const t=s.rangeCount&&!s.isCollapsed?s.toString().trim().replace(/\s+/g,' ').slice(0,200):'';
   document.execCommand('insertHTML',false,`<details open data-new="1"><summary>${esc(t||'Podpunkt')}</summary><p><br></p></details><p><br></p>`);
   const d=ed.querySelector('details[data-new]');if(d){d.removeAttribute('data-new');const r=document.createRange();r.selectNodeContents(d.querySelector('summary'));s.removeAllRanges();s.addRange(r)}this.input();this.snap()},
- link(){const ed=document.getElementById('ned');if(!ed)return;const txt=this.sel?this.sel.toString():'';let u=prompt('Adres linku (http://, https:// lub mailto:)','https://');if(!u)return;u=u.trim();
+ link(){const ed=this.ed();if(!ed)return;const txt=this.sel?this.sel.toString():'';let u=prompt('Adres linku (http://, https:// lub mailto:)','https://');if(!u)return;u=u.trim();
   if(!/^(https?:|mailto:)/i.test(u)){if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;else{toast('Nieprawidłowy adres linku');return}}
   this.snap();this.prep();if(txt)document.execCommand('createLink',false,u);else document.execCommand('insertHTML',false,`<a href="${esc(u)}">${esc(u)}</a>`);this.input();this.snap()},
  pick(){const f=document.getElementById('ntf');if(f)f.click()},
@@ -126,7 +126,7 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
   im.onload=()=>{const M=1000;let w=im.naturalWidth,h=im.naturalHeight;if(w>M){h=Math.round(h*M/w);w=M}const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.72))};
   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Nie udało się wczytać zdjęcia'))};im.src=url})},
  async files(list){for(const f of [...list])if(/^image\//.test(f.type))await this.addImg(f)},
- async addImg(f){const ed=document.getElementById('ned');if(!ed)return;let d;try{d=await this.toData(f)}catch(e){toast('Nie udało się wczytać zdjęcia');return}
+ async addImg(f){const ed=this.ed();if(!ed)return;let d;try{d=await this.toData(f)}catch(e){toast('Nie udało się wczytać zdjęcia');return}
   if(ed.innerHTML.length+d.length>this.MAX){toast('Ta notatka jest już bardzo duża — nie dodaję kolejnego zdjęcia. Podziel treść na kilka tematów.');return}
   this.snap();const s=getSelection();let r=this.sel&&ed.contains(this.sel.startContainer)?this.sel.cloneRange():null;if(!r){r=document.createRange();r.selectNodeContents(ed);r.collapse(false)}
   r.collapse(false);const im=document.createElement('img'),br=document.createElement('br');im.setAttribute('src',d);im.setAttribute('alt','');r.insertNode(br);r.insertNode(im);r.setStartAfter(br);r.collapse(true);
@@ -138,7 +138,8 @@ const NT={mode:false,edit:false,sel:null,tm:0,sn:0,dirty:false,MAX:2.5e6,hist:[]
 
  /* ---------- bloki w stylu Notion: uchwyt, przenoszenie, kolumny ---------- */
  mapC:{c1:'c-r',c2:'c-o',c3:'c-g',c4:'c-b',c5:'c-p'},mapH:{h1:'h-y',h2:'h-g',h3:'h-b',h4:'h-p',h5:'h-p'},
- ed(){return document.getElementById('ned')},
+ ed(){return this.act&&this.act.isConnected?this.act:document.getElementById('ned')},
+ cvOn(){return !!(this.act&&this.act.isConnected&&this.act.classList.contains('tb-ed'))},
  isBlk(n){return n&&n.nodeType==1},
  /* blok = li albo bezpośrednie dziecko edytora / kolumny / zwijanego punktu (poza tytułem) */
  blockOf(n){const ed=this.ed();if(!ed||!n)return null;let b=n.nodeType==3?n.parentNode:n;if(!b||b===ed||!ed.contains(b))return null;

@@ -296,7 +296,7 @@ function restoreTrash(tid,silent){
 }
 function purgeTrash(tid){
  const it=(S.trash||[]).find(x=>x.tid==tid);if(!it)return;
- const nn=it.sec.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&n.h)).length;
+ const nn=it.sec.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&(n.h||n.ink))).length;
  if(!confirm('Trwale usunąć dział „'+it.sec.n+'”'+(nn?' i '+nn+' powiązanych notatek':'')+'?\n\nTej operacji nie można cofnąć.'))return;
  const ids=it.sec.t.map(t=>t.id).filter(id=>!findT(id));
  S.trash=(S.trash||[]).filter(x=>x.tid!=tid);
@@ -359,7 +359,7 @@ function trashV(){
  return`<div class="card" id="trashbox" style="margin-top:12px"><h3>Usunięte działy (${list.length})</h3>
  <div class="mu" style="margin-bottom:8px">Usunięte działy możesz przywrócić razem z postępem i notatkami albo usunąć trwale.</div>
  ${list.map(x=>{
-  const nn=x.sec.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&n.h)).length,dn=x.sec.t.filter(t=>t.st>0).length;
+  const nn=x.sec.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&(n.h||n.ink))).length,dn=x.sec.t.filter(t=>t.st>0).length;
   return`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div><b>${esc(x.sec.n)}</b> <span class="mu">· ${x.sec.t.length} tem.${dn?' · '+dn+' z postępem':''}${nn?' · '+nn+' not.':''} · usunięto ${esc(x.at)}</span></div>
   <div class="f"><button class="pr" onclick="restoreTrash('${x.tid}')">Przywróć</button><button onclick="purgeTrash('${x.tid}')">Usuń trwale</button></div></div>`;
  }).join('')}</div>`;
@@ -370,13 +370,13 @@ function openS(id){sub=id;tab='subj';render()}
 function curW(){ensure();const l=SUBJ.map(x=>{const t=findT((S.cur[x[0]]||{}).t);return t?`<div class="row" style="cursor:pointer" onclick="openS('${x[0]}')"><span>${x[1]}</span><b>${esc(t.n)}</b></div>`:''}).join('');return`<div class="card" style="margin-top:12px"><h3>Aktualnie się uczę</h3>${l||'<div class="mu">Wybierz temat na stronie przedmiotu (karta przedmiotu na dashboardzie).</div>'}</div>`}
 function touch(t){t.d=today();if(t.st==0)t.st=1}
 function setT(id,k,v){const t=findT(id);t[k]=v;if(k=='st'){t.d=today();if(v==4){if(!t.u)t.u=today()}else delete t.u}save();render()}
-function delT(id){const t=findT(id);if(!t)return;if(LOCKED(sub)){toast('Ta lista jest stała — nie można usuwać tematów');return}const hasN=(S.notes||[]).some(x=>x.id==id&&x.h);
+function delT(id){const t=findT(id);if(!t)return;if(LOCKED(sub)){toast('Ta lista jest stała — nie można usuwać tematów');return}const hasN=(S.notes||[]).some(x=>x.id==id&&(x.h||x.ink));
  if(!confirm('Usunąć temat „'+t.n+'”?'+(hasN?' Zostanie usunięta także Twoja notatka do tego tematu.':'')+'\n\nTej operacji nie można cofnąć.'))return;
  S.syl[sub].forEach(d=>d.t=d.t.filter(t=>t.id!=id));save();render();
  if((sub=='bio'||sub=='fiz')&&sylGaps(sub).gap)toast('Usunięto temat „'+t.n+'” — niespójność z podstawą programową (możesz przywrócić poniżej)',4000)}
 function addTopic(did){if(LOCKED(sub)){toast('Ta lista jest stała');return}const v=$('#nt'+did).value.trim();if(!v)return;S.syl[sub].find(d=>d.id==did).t.push({id:'t'+Date.now(),n:v,st:0,d:'',note:'',pr:'normalny',hard:false});save();render()}
 function addDz(){if(LOCKED(sub)){toast('Ta lista jest stała');return}const v=$('#nd').value.trim();if(!v)return;S.syl[sub].push({id:'d'+Date.now(),n:v,t:[]});save();render()}
-function delDz(id){if(LOCKED(sub)){toast('Ta lista jest stała — nie można usuwać działów');return}const list=S.syl[sub]||[],d=list.find(x=>x.id==id);if(!d)return;const nn=d.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&n.h)).length;
+function delDz(id){if(LOCKED(sub)){toast('Ta lista jest stała — nie można usuwać działów');return}const list=S.syl[sub]||[],d=list.find(x=>x.id==id);if(!d)return;const nn=d.t.filter(t=>(S.notes||[]).some(n=>n.id==t.id&&(n.h||n.ink))).length;
  if(!confirm('Usunąć dział „'+d.n+'” ('+d.t.length+' tematów'+(nn?', '+nn+' notatek':'')+')?\n\nDział trafi do usuniętych — będziesz mógł go przywrócić.'))return;
  S.trash=S.trash||[];S.trash.unshift({tid:'tr'+Date.now(),subj:sub,at:today(),sec:JSON.parse(JSON.stringify(d))});
  S.syl[sub]=list.filter(x=>x.id!=id);save();render();
