@@ -105,20 +105,26 @@ grant select on public.study_history to authenticated;
 
 create or replace function public.study_hist() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare hid_key text;
 begin
+  hid_key := case when tg_table_name = 'study_notes' then 'n:' || old.id else old.id end;
   if (old.data is distinct from new.data or old.deleted is distinct from new.deleted)
      and pg_column_size(old.data) < 300000 and old.id <> 'x:lf:dogimg' then
     insert into public.study_history (user_id, id, data, deleted, updated_at)
-      values (old.user_id, old.id, old.data, old.deleted, old.updated_at);
+      values (old.user_id, hid_key, old.data, old.deleted, old.updated_at);
     delete from public.study_history h
-     where h.user_id = old.user_id and h.id = old.id
+     where h.user_id = old.user_id and h.id = hid_key
        and h.hid not in (select hid from public.study_history
-                          where user_id = old.user_id and id = old.id order by hid desc limit 30);
+                          where user_id = old.user_id and id = hid_key order by hid desc limit 30);
   end if;
   return null;
 end $$;
 drop trigger if exists study_hist_trg on public.study_settings;
 create trigger study_hist_trg after update on public.study_settings
+  for each row execute function public.study_hist();
+-- to samo dla notatek (id w historii z prefiksem "n:")
+drop trigger if exists study_hist_trg on public.study_notes;
+create trigger study_hist_trg after update on public.study_notes
   for each row execute function public.study_hist();
 
 -- =====================================================================
