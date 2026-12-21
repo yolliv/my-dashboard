@@ -5,10 +5,10 @@
    bo NT.act wskazuje aktywny blok, a NT.ed() zwraca właśnie jego. Stare notatki otwierają się w dawnym edytorze. */
 const CV={tb:[],burst:0,bt:0,dirty:0,
  ok:b=>b&&typeof b.id=='string'&&/^[\w-]+$/.test(b.id)&&isFinite(b.x)&&isFinite(b.y)&&isFinite(b.w)&&typeof b.h=='string',
- copy(){return CV.tb.map(b=>({id:b.id,x:b.x,y:b.y,w:b.w,h:b.h}))},
- load(k){CV.tb=k&&Array.isArray(k.tb)?k.tb.filter(CV.ok).map(b=>({id:b.id,x:+b.x,y:+b.y,w:Math.min(3000,Math.max(120,+b.w)),h:NT.clean(b.h)})):[];CV.burst=0;CV.dirty=0},
+ copy(){return CV.tb.map(b=>({id:b.id,x:b.x,y:b.y,w:b.w,s:b.s||1,h:b.h}))},
+ load(k){CV.tb=k&&Array.isArray(k.tb)?k.tb.filter(CV.ok).map(b=>({id:b.id,x:+b.x,y:+b.y,w:Math.min(3000,Math.max(120,+b.w)),s:Math.min(4,Math.max(.3,+b.s||1)),h:NT.clean(b.h)})):[];CV.burst=0;CV.dirty=0},
  byEl(ed){const bx=ed&&ed.closest&&ed.closest('.tb');return bx?CV.tb.find(b=>b.id==bx.dataset.id):null},
- boxHtml(b,ed){return`<div class="tb" data-id="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px"><div class="tb-bar" contenteditable="false"><span class="tb-mv" title="Przesuń blok" onpointerdown="CV.mv(event,'${b.id}',0)">⋮⋮</span><span class="tb-x" title="Usuń blok" onclick="CV.rm('${b.id}')">✕</span></div><div class="nt-doc tb-ed" contenteditable="${ed}" spellcheck="true" data-ph="Pisz tutaj…">${b.h}</div><div class="tb-rz" contenteditable="false" title="Zmień szerokość" onpointerdown="CV.mv(event,'${b.id}',1)"></div></div>`},
+ boxHtml(b,ed){return`<div class="tb" data-id="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;--s:${b.s||1}"><div class="tb-bar" contenteditable="false"><span class="tb-mv" title="Przesuń blok" onpointerdown="CV.mv(event,'${b.id}',0)">⋮⋮</span><span class="tb-x" title="Zmniejsz blok" onclick="CV.sc('${b.id}',.8)">−</span><span class="tb-x" title="Powiększ blok" onclick="CV.sc('${b.id}',1.25)">+</span><span class="tb-x" title="Usuń blok" onclick="CV.rm('${b.id}')">✕</span></div><div class="nt-doc tb-ed" contenteditable="${ed}" spellcheck="true" data-ph="Pisz tutaj…">${b.h}</div><div class="tb-rz" contenteditable="false" title="Zmień szerokość" onpointerdown="CV.mv(event,'${b.id}',1)"></div></div>`},
  render(){const t=document.getElementById('cvt');if(!t)return;t.innerHTML=CV.tb.map(b=>CV.boxHtml(b,IK.tool=='text')).join('');CV.hint()},
  layout(z){const t=document.getElementById('cvt');if(!t)return;if(!t.dataset.i){t.dataset.i=1;CV.render()}
   t.style.transform=`translate(${-IK.v.x*z}px,${-IK.v.y*z}px) scale(${z})`;t.style.setProperty('--iz',Math.min(3,Math.max(1,1/z)))},
@@ -38,9 +38,10 @@ const CV={tb:[],burst:0,bt:0,dirty:0,
   CV.flush();CV.tb.push(b);CV.render();const ed=document.querySelector(`#cvt .tb[data-id="${b.id}"] .tb-ed`);if(ed)ed.focus();CV.hint()},
  mv(e,id,rz){e.preventDefault();e.stopPropagation();const b=CV.tb.find(x=>x.id==id);if(!b)return;CV.flush();IK.snap();
   const r=IK.rc(),z=r.width/IK.v.w,sx=e.clientX,sy=e.clientY,ox=b.x,oy=b.y,ow=b.w,h=e.currentTarget,el=h.closest('.tb');try{h.setPointerCapture(e.pointerId)}catch(x){}
-  const mm=ev=>{const dx=(ev.clientX-sx)/z,dy=(ev.clientY-sy)/z;if(rz){b.w=Math.round(Math.min(3000,Math.max(120,ow+dx)));el.style.width=b.w+'px'}else{b.x=Math.round(ox+dx);b.y=Math.round(oy+dy);el.style.left=b.x+'px';el.style.top=b.y+'px'}},
+  const mm=ev=>{const dx=(ev.clientX-sx)/z,dy=(ev.clientY-sy)/z;if(rz){b.w=Math.round(Math.min(3000,Math.max(120,ow+dx/(b.s||1))));el.style.width=b.w+'px'}else{b.x=Math.round(ox+dx);b.y=Math.round(oy+dy);el.style.left=b.x+'px';el.style.top=b.y+'px'}},
    up=()=>{h.removeEventListener('pointermove',mm);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);IK.save()};
   h.addEventListener('pointermove',mm);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)},
+ sc(id,f){const b=CV.tb.find(x=>x.id==id);if(!b)return;CV.flush();IK.snap();b.s=Math.min(4,Math.max(.3,Math.round((b.s||1)*f*100)/100));const el=document.querySelector(`#cvt .tb[data-id="${id}"]`);if(el)el.style.setProperty('--s',b.s);IK.save()},
  rm(id){CV.flush();IK.snap();CV.drop(id);IK.save()},
  /* puste miejsce w trybie „Tekst”: dotknięcie = nowy blok, przeciągnięcie = przesuwanie kartki (obsługa w IK) */
  ld(e){if(e.target!==e.currentTarget)return;IK.down(e)},lm(e){if(e.target!==e.currentTarget&&!IK.mp&&!IK.g)return;IK.move(e)},lu(e){IK.up(e)},
@@ -56,13 +57,13 @@ const CV={tb:[],burst:0,bt:0,dirty:0,
    ${B('• Lista','Lista punktowana',"NT.cmd('insertUnorderedList')")}${B('1. Lista','Lista numerowana',"NT.cmd('insertOrderedList')")}${B('⇥','Wcięcie listy (Tab)',"NT.indent(false)")}${B('⇤','Cofnij wcięcie (Shift+Tab)',"NT.indent(true)")}${B('▸ Zwijany punkt','Wstaw zwijany podpunkt',"NT.details()")}${B('―','Linia pozioma',"NT.cmd('insertHorizontalRule')")}${sep}
    ${B('🔗','Wstaw link',"NT.link()")}${B('⛓✕','Usuń link',"NT.cmd('unlink')")}${B('🖼 Zdjęcie','Dodaj zdjęcie do bloku',"NT.pick()")}${sep}${B('Tx','Usuń formatowanie zaznaczenia',"NT.clear()")}</div><input type="file" id="ntf" accept="image/*" multiple hidden onchange="NT.files(this.files);this.value=''">`},
  /* ---- obwiednia całej zawartości (rysunek + bloki) ---- */
- hgt(b,live){if(live){const el=document.querySelector(`#cvt .tb[data-id="${b.id}"]`);if(el)return el.offsetHeight}
-  const m=document.createElement('div');m.className='nt-doc tb-ed';m.style.cssText=`position:absolute;left:-99999px;top:0;visibility:hidden;width:${b.w}px`;m.innerHTML=b.h;document.body.appendChild(m);const h=m.offsetHeight;m.remove();return h},
- bboxAll(s,tb,live){let bb=IK.bbox(s);for(const b of tb){const r=[b.x,b.y,b.x+b.w,b.y+CV.hgt(b,live)];bb=bb?[Math.min(bb[0],r[0]),Math.min(bb[1],r[1]),Math.max(bb[2],r[2]),Math.max(bb[3],r[3])]:r}return bb},
+ hgt(b,live){if(live){const el=document.querySelector(`#cvt .tb[data-id="${b.id}"]`);if(el)return el.offsetHeight*(b.s||1)}
+  const m=document.createElement('div');m.className='nt-doc tb-ed';m.style.cssText=`position:absolute;left:-99999px;top:0;visibility:hidden;width:${b.w}px`;m.innerHTML=b.h;document.body.appendChild(m);const h=m.offsetHeight*(b.s||1);m.remove();return h},
+ bboxAll(s,tb,live){let bb=IK.bbox(s);for(const b of tb){const r=[b.x,b.y,b.x+b.w*(b.s||1),b.y+CV.hgt(b,live)];bb=bb?[Math.min(bb[0],r[0]),Math.min(bb[1],r[1]),Math.max(bb[2],r[2]),Math.max(bb[3],r[3])]:r}return bb},
  /* ---- podgląd (bez edycji) ---- */
- display(ink){const s=(ink.s||[]).filter(IK.ok),tb=(ink.tb||[]).filter(CV.ok).map(b=>({id:b.id,x:+b.x,y:+b.y,w:+b.w,h:NT.clean(b.h)}));
+ display(ink){const s=(ink.s||[]).filter(IK.ok),tb=(ink.tb||[]).filter(CV.ok).map(b=>({id:b.id,x:+b.x,y:+b.y,w:+b.w,s:Math.min(4,Math.max(.3,+b.s||1)),h:NT.clean(b.h)}));
   const bb=CV.bboxAll(s,tb,false)||[0,0,1000,300],pd=24,x=bb[0]-pd,y=bb[1]-pd,w=Math.max(300,bb[2]-bb[0]+2*pd),h=Math.max(150,bb[3]-bb[1]+2*pd),vb=`${x} ${y} ${w} ${h}`;
-  const boxes=tb.map(b=>`<div class="tb-v nt-doc" style="left:${b.x}px;top:${b.y}px;width:${b.w}px">${b.h}</div>`).join('');
+  const boxes=tb.map(b=>`<div class="tb-v nt-doc" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;--s:${b.s}">${b.h}</div>`).join('');
   return`<div class="cv-disp" data-w="${w}" style="aspect-ratio:${w}/${h}"><svg class="ik-svg" viewBox="${vb}"><g>${IK.paths(s,'h')}</g></svg><div class="cv-lay"><div class="cv-lt" style="transform:scale(var(--k,1)) translate(${-x}px,${-y}px)">${boxes}</div></div><svg class="ik-svg" viewBox="${vb}"><g>${IK.paths(s,'p')}</g></svg></div>`},
  scan(){document.querySelectorAll('.cv-disp').forEach(el=>{const w=+el.dataset.w;if(w&&el.clientWidth)el.style.setProperty('--k',el.clientWidth/w)})},
  page(n){const t=findT(ct),w=NT.subjOf(ct),tot=NT.total();
@@ -87,11 +88,11 @@ document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.ra
 
 if(document.head){const st=document.createElement('style');st.textContent=`
 #cvt{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
-.tb{position:absolute}.tb-ed{outline:none;padding:6px 10px;min-height:1.9em;border:1px dashed transparent;border-radius:8px;background:transparent;margin:0}.tb-ed:empty:before{content:attr(data-ph);color:var(--mu);pointer-events:none}
+.tb{position:absolute;transform:scale(var(--s,1));transform-origin:0 0}.tb-v{transform:scale(var(--s,1));transform-origin:0 0}.tb-ed{outline:none;padding:6px 10px;min-height:1.9em;border:1px dashed transparent;border-radius:8px;background:transparent;margin:0}.tb-ed:empty:before{content:attr(data-ph);color:var(--mu);pointer-events:none}
 .ik-wrap.tt .tb-ed{border-color:color-mix(in srgb,var(--mu) 45%,transparent)}.ik-wrap.tt .tb.on .tb-ed{border-color:var(--ac)}
-.tb-bar{position:absolute;left:0;bottom:100%;display:none;gap:4px;margin-bottom:2px;transform:scale(var(--iz,1));transform-origin:0 100%}.ik-wrap.tt .tb-bar{display:flex}
+.tb-bar{position:absolute;left:0;bottom:100%;display:none;gap:4px;margin-bottom:2px;transform:scale(calc(var(--iz,1) / var(--s,1)));transform-origin:0 100%}.ik-wrap.tt .tb-bar{display:flex}
 .tb-mv,.tb-x{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:1px 9px;font-size:14px;line-height:20px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.tb-x{cursor:pointer;color:var(--mu)}
-.tb-rz{display:none;position:absolute;right:-10px;top:6px;bottom:6px;width:16px;cursor:ew-resize;touch-action:none;transform:scale(var(--iz,1));transform-origin:100% 50%}.ik-wrap.tt .tb-rz{display:block}
+.tb-rz{display:none;position:absolute;right:-10px;top:6px;bottom:6px;width:16px;cursor:ew-resize;touch-action:none;transform:scale(calc(var(--iz,1) / var(--s,1)));transform-origin:100% 50%}.ik-wrap.tt .tb-rz{display:block}
 .tb-rz:after{content:'';position:absolute;left:6px;top:0;bottom:0;width:3px;background:var(--ac);opacity:.55;border-radius:2px}
 .tb-ed.nt-doc{overflow:visible}.tb-ed ul,.tb-ed ol{padding-left:24px}
 .cv-disp{position:relative;width:100%;overflow:hidden}.cv-disp .ik-svg{position:absolute;inset:0;width:100%;height:100%}

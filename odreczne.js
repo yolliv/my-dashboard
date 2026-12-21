@@ -24,7 +24,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
  /* ---- zapis ---- */
  save(now){clearTimeout(IK.tm);const go=()=>{if(IK.cv)CV.sync();const L=NT.notes();let n=NT.find(IK.id);const tbs=IK.cv?CV.tb.filter(b=>!NT.isEmpty(b.h)):[];
    if(!IK.s.length&&!tbs.length){if(n&&n.ink){delete n.ink;n.u=new Date().toISOString();if(!n.h)S.notes=L.filter(x=>x!==n);save()}return}
-   if(!n){n={id:IK.id,h:'',u:''};L.push(n)}const V=IK.v;n.ink={s:IK.s,v:{x:Math.round(V.x*10)/10,y:Math.round(V.y*10)/10,w:Math.round(V.w*10)/10}};if(tbs.length)n.ink.tb=tbs.map(b=>({id:b.id,x:b.x,y:b.y,w:b.w,h:b.h}));if(IK.cv)n.cv=1;n.u=new Date().toISOString();save();
+   if(!n){n={id:IK.id,h:'',u:''};L.push(n)}const V=IK.v;n.ink={s:IK.s,v:{x:Math.round(V.x*10)/10,y:Math.round(V.y*10)/10,w:Math.round(V.w*10)/10}};if(tbs.length)n.ink.tb=tbs.map(b=>({id:b.id,x:b.x,y:b.y,w:b.w,s:b.s||1,h:b.h}));if(IK.cv)n.cv=1;n.u=new Date().toISOString();save();
    const st=document.getElementById('ikst');if(st)st.textContent='Zapisano ✓ · '+NT.kb(JSON.stringify(n.ink).length)};
   now?go():IK.tm=setTimeout(go,300);const st=document.getElementById('ikst');if(st&&!now)st.textContent='Zapisywanie…'},
  snap(){IK.hist.push({s:IK.s.slice(),tb:CV.copy()});IK.rd=[];if(IK.hist.length>80)IK.hist.shift()},
@@ -135,6 +135,9 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
  endDrag(c){if(Math.hypot(c.dx,c.dy)<.5){IK.hist.pop();IK.drawSel();return}
   const m=new Map();IK.s=IK.s.map(z=>{if(!IK.sel.includes(z))return z;const n=[z[0],z[1],z[2],z[3].map((v,i)=>Math.round((v+(i%2?c.dy:c.dx))*10)/10)];m.set(z,n);return n});
   IK.sel=IK.sel.map(z=>m.get(z));IK.redraw();IK.save()},
+ selScale(f){if(!IK.sel.length)return;const b=IK.bbox(IK.sel);if(!b)return;IK.snap();const ox=b[0],oy=b[1],m=new Map();
+  IK.s=IK.s.map(z=>{if(!IK.sel.includes(z))return z;const n=[z[0],z[1],Math.max(.5,Math.round(+z[2]*f*10)/10),z[3].map((v,i)=>Math.round(((i%2?v-oy:v-ox)*f+(i%2?oy:ox))*10)/10)];m.set(z,n);return n});
+  IK.sel=IK.sel.map(z=>m.get(z));IK.redraw();IK.save()},
  selDel(){if(!IK.sel.length)return;IK.snap();IK.s=IK.s.filter(z=>!IK.sel.includes(z));IK.sel=[];IK.redraw();IK.save();IK.ui()},
  selDup(){if(!IK.sel.length)return;IK.snap();const cp=IK.sel.map(z=>[z[0],z[1],z[2],z[3].map(v=>Math.round((v+30)*10)/10)]);IK.s.push(...cp);IK.sel=cp;IK.redraw();IK.save()},
  selClear(){IK.sel=[];IK.drawSel();IK.ui()},
@@ -148,7 +151,7 @@ const IK={tool:'pen',col:{pen:'tx',hl:'h-y'},wi:{pen:1,hl:1,erase:1},
   if(t=='pen'||t=='hl'){const arr=t=='pen'?[['tx','var(--tx)','domyślny'],...NT_TXT]:NT_HL,cur=IK.col[t];
    col=arr.map(([k,c,n])=>`<button type="button" class="sw ${t=='hl'?'hl':''} ${cur==k?'sel':''}" style="--swc:${c}" title="${t=='hl'?'Zakreślacz':'Pióro'}: ${n}" onclick="IK.set('col','${k}')">${t=='hl'?'':'A'}</button>`).join('')}
   if(t=='pen'||t=='hl'||t=='erase')wid=IK.W[t].map((w,i)=>`<button type="button" class="wd ${IK.wi[t]==i?'sel':''}" title="Grubość ${i+1}" onclick="IK.set('w',${i})"><i style="height:${Math.min(16,Math.max(2,w/(t=='pen'?1:2.6)))}px"></i></button>`).join('');
-  if(t=='sel')sa=IK.sel.length?`<span class="mu" style="font-size:12px">zaznaczono: ${IK.sel.length}</span>${B('⧉ Duplikuj','Duplikuj zaznaczone','IK.selDup()')}${B('🗑 Usuń','Usuń zaznaczone (Delete)','IK.selDel()')}${B('Odznacz','Odznacz','IK.selClear()')}`:`<span class="mu" style="font-size:12px">obrysuj to, co chcesz zaznaczyć, potem przeciągnij</span>`;
+  if(t=='sel')sa=IK.sel.length?`<span class="mu" style="font-size:12px">zaznaczono: ${IK.sel.length}</span>${B('− Mniejsze','Zmniejsz zaznaczone o 20%','IK.selScale(.8)')}${B('+ Większe','Powiększ zaznaczone o 25%','IK.selScale(1.25)')}${B('⧉ Duplikuj','Duplikuj zaznaczone','IK.selDup()')}${B('🗑 Usuń','Usuń zaznaczone (Delete)','IK.selDel()')}${B('Odznacz','Odznacz','IK.selClear()')}`:`<span class="mu" style="font-size:12px">obrysuj to, co chcesz zaznaczyć, potem przeciągnij</span>`;
   return`<div id="ikbar"><div class="nt-bar ik-bar">${tools}${sep}${col}${col&&wid?sep:''}${wid}${sa}${sep}${B('↶','Cofnij (Ctrl+Z)','IK.undo()')}${B('Wyczyść','Wyczyść całe pismo','IK.clearAll()')}${sep}${B('−','Oddal','IK.zoomBtn(1/1.3)')}${B('+','Przybliż','IK.zoomBtn(1.3)')}${B('⌂','Dopasuj widok do napisanego','IK.fit()')}${sep}${B('〰 '+IK.SM[IK.sm][0],'Wygładzanie kreski — kliknij, aby zmienić','IK.cycSm()')}${B(IK.finger?'☝ Palec pisze':'☝ Palec przesuwa','Rysik pisze, palce przesuwają i powiększają (szczypanie) — kliknij, aby zezwolić także palcom na pisanie','IK.finger=!IK.finger;IK.ui()',IK.finger)}${B(IK.full?'⤡ Zamknij pełny ekran':'⤢ Pełny ekran','Pole do pisania na cały ekran (Esc wychodzi)','IK.fs()')}</div>${IK.cv&&t=='text'?CV.fmt():''}</div>`},
  fs(on){IK.full=on==null?!IK.full:on;const r=document.getElementById('ikroot');if(r){r.classList.toggle('ik-full',IK.full);document.body.classList.toggle('ik-lock',IK.full)}IK.ui();requestAnimationFrame(()=>IK.apply())},
  off(){IK.full=false;document.body.classList.remove('ik-lock')},
