@@ -385,7 +385,7 @@ function setCur(k,v){S.cur[sub]=S.cur[sub]||{};S.cur[sub][k]=v;if(k=='t'&&v){con
 function saveTop(){const c=S.cur[sub]||{},m=pdur($('#sm').value);if(!c.t||!m||m<=0){toast('Wybierz temat i podaj czas, np. 45 min');return}
  const n=new Date();S.sessions.push({id:'m'+Date.now(),src:'manual',n:'',s:ymd(n)+'T'+pad(n.getHours())+':'+pad(n.getMinutes()),m,subj:sub,k:'study',t:NAME[sub],top:c.t});touch(findT(c.t));save();render();toast('Sesja zapisana — wlicza się do celu tygodniowego')}
 function topicRow(t){const id=t.id,tm=S.sessions.filter(s=>s.top==id).reduce((a,s)=>a+s.m,0);
- return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="f">${t.hard?'★ ':''}${LOCKED(sub)?`<b style="flex:1;min-width:140px">${esc(t.n)}</b>`:`<input type="text" style="flex:1;min-width:140px;font-weight:600" value="${esc(t.n)}" onchange="setT('${id}','n',this.value)">`}<select onchange="setT('${id}','st',+this.value)">${MS.map((m,i)=>`<option value="${i}" ${i==t.st?'selected':''}>${m}</option>`).join('')}</select></div>
+ return`<div id="tr_${id}" style="border-top:1px solid var(--line);padding:8px 0"><div class="f">${t.hard?'★ ':''}${LOCKED(sub)?`<b style="flex:1;min-width:140px">${esc(t.n)}</b>`:`<input type="text" style="flex:1;min-width:140px;font-weight:600" value="${esc(t.n)}" onchange="setT('${id}','n',this.value)">`}<select onchange="setT('${id}','st',+this.value)">${MS.map((m,i)=>`<option value="${i}" ${i==t.st?'selected':''}>${m}</option>`).join('')}</select></div>
  <div class="f mu" style="margin-top:6px"><label>Ostatnia nauka<input type="date" value="${t.d}" onchange="setT('${id}','d',this.value)"></label><label>Priorytet<select onchange="setT('${id}','pr',this.value)">${['niski','normalny','wysoki'].map(p=>`<option ${p==t.pr?'selected':''}>${p}</option>`).join('')}</select></label>
  <label style="flex-direction:row;align-items:center"><input type="checkbox" ${t.hard?'checked':''} onchange="setT('${id}','hard',this.checked)">&nbsp;trudne</label><span>Czas: ${fmt(tm)}</span>${OPR[t.q]?`<button class="pr" onclick="openTop('${id}')">Opracowanie i test</button>`:''}${LOCKED(sub)?'<!--nt-->':`<button onclick="delT('${id}')">Usuń</button>`}</div>
  ${zRef2(t)}</div>`}
@@ -421,6 +421,10 @@ const OPR={'III.3:1-5':{
  {lv:'z',z:'wpływ temperatury, pH i stężenia substratu',t:'multi',q:'Które czynniki mogą obniżyć aktywność enzymu?',o:['zbyt wysoka temperatura','pH znacznie odbiegające od optimum','obecność inhibitora','dodanie kofaktora niezbędnego do działania enzymu'],a:[0,1,2],e:'Aktywność obniżają: denaturacja w wysokiej temperaturze, pH poza optimum i inhibitory. Brakujący kofaktor jej przywraca.'},
  {lv:'z',z:'budowa enzymu',t:'one',q:'Po dializie preparat enzymu złożonego tracił aktywność, a po dodaniu małocząsteczkowego składnika niebiałkowego aktywność wracała. Co to oznacza?',o:['składnik jest koenzymem, związanym luźno i niezbędnym do aktywności','składnik jest grupą prostetyczną związaną trwale','apoenzym jest cząsteczką RNA','enzym działa bez kofaktora'],a:[0],e:'Dializa usuwa małe cząsteczki, więc składnik był luźno związany, czyli był koenzymem. Grupa prostetyczna zostałaby przy białku.'}]}};
 let ct=null,qz={lvl:'all',ans:{},res:null};
+/* przejście do listy tematów przedmiotu: rozwija dział, przewija do tematu i krótko go podświetla */
+function goTopicList(id){const w=NT.subjOf(id);if(!w)return;sub=w.k;xp[w.sec.id]=true;sf='all';ct=id;tab='subj';render();
+ const hit=()=>{const e=document.getElementById('tr_'+id);if(!e)return false;e.scrollIntoView({block:'center'});e.classList.add('tr-hit');setTimeout(()=>e.classList.remove('tr-hit'),2200);return true};
+ requestAnimationFrame(()=>{if(!hit())setTimeout(hit,120)})}
 function openTop(id){ct=id;qz={lvl:'all',ans:{},res:null};tab='topic';render()}
 function setLv(l){qz={lvl:l,ans:{},res:null};render()}
 function setA(i,j,m,on){const a=qz.ans[i]||[];qz.ans[i]=m?(on?[...new Set([...a,j])]:a.filter(x=>x!=j)):[j]}

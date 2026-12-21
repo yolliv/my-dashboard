@@ -219,3 +219,5 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .run.paused .pulse{animation:none;opacity:.35}.run.paused #runt{opacity:.6}
 
 .bellcard{position:fixed;top:16px;right:16px;z-index:90;background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.4);max-width:min(92vw,340px);animation:bellin .25s ease}@keyframes bellin{from{opacity:0;transform:translateY(-8px)}}
+
+@keyframes trhit{0%,60%{background:color-mix(in srgb,var(--ac) 26%,transparent)}100%{background:transparent}}.tr-hit{animation:trhit 2.2s ease-out;border-radius:8px}
