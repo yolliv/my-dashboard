@@ -45,7 +45,7 @@ function evSave(id){const n=gv('ev_n').trim(),f=gv('ev_f'),to=gv('ev_t');
  Object.assign(e,{k:gv('ev_k')||'ev',name:n,from:f,to:to||'',time:gv('ev_h'),dest:gv('ev_p').trim(),notes:gv('ev_o').trim(),yr:document.getElementById('ev_y').checked?1:0});
  lfClose();save();render()}
 function evDel(id){if(!confirm('Usunąć to wydarzenie?'))return;const D=TRIP.D();D.list=D.list.filter(x=>x.id!=id);lfClose();save();render()}
-function evCard(){const L=evList(),td=today();
+function tripEvCard(){const L=evList(),td=today();
  const rows=L.filter(e=>e.from).map(e=>({e,s:evNext(e,td)})),up=rows.filter(r=>r.s[1]>=td).sort((a,b)=>a.s[0]<b.s[0]?-1:1),past=rows.filter(r=>r.s[1]<td).sort((a,b)=>a.s[0]<b.s[0]?1:-1);
  const row=r=>{const e=r.e,s=r.s,a=trDiff(s[0],td),k=EVK[e.k]||EVK.ot;
   const when=trShort(s[0])+(s[1]!=s[0]?' – '+trShort(s[1]):'')+(e.time?' · '+esc(e.time):'');
@@ -143,7 +143,7 @@ function sugCard(t,L,inTrip){if(!inTrip||!L.length)return'';const s=[],lo=Math.m
 
 /* ---- widok ---- */
 function tripV(){const D=TRIP.G(),t=TRIP.cur();
- const B=TRIP.big(),chips=`<div class="chips tchips">${B.map(x=>`<button class="${t&&x.id==t.id?'on':''}" onclick="tripSel('${x.id}')">${esc(x.name||x.dest)}</button>`).join('')}<button onclick="tripNew()">+ Nowy wyjazd</button></div>`,evC=evCard();
+ const B=TRIP.big(),chips=`<div class="chips tchips">${B.map(x=>`<button class="${t&&x.id==t.id?'on':''}" onclick="tripSel('${x.id}')">${esc(x.name||x.dest)}</button>`).join('')}<button onclick="tripNew()">+ Nowy wyjazd</button></div>`,evC=tripEvCard();
  if(!t)return`${evC}<div class="card tempty" style="margin-top:14px"><div class="tbig">✈️</div><h2 style="margin:0">Zaplanuj wyjazd</h2><div class="mu" style="margin:6px 0 16px">Miejsce, termin, pogoda, rezerwacje, lista pakowania, plan dni i budżet — w jednym miejscu.</div><button class="pr" onclick="tripNew()">+ Nowy wyjazd</button></div>`;
  const td=today(),days=TRIP.days(t),n=days.length;
  let cd='',cl='';
