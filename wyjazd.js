@@ -3,10 +3,17 @@
    Pogoda i wyszukiwanie miejsca: Open-Meteo (bez klucza, zapytania z przeglądarki). */
 const TRIP={
  D:()=>LF.ref('trips','',{sel:'',list:[]}),G:()=>LF.get('trips','',{sel:'',list:[]}),
- cur(){const D=this.G();return D.list.find(t=>t.id==D.sel)||D.list[0]||null},
+ big(){return this.G().list.filter(t=>!t.k)},
+ cur(){const D=this.G(),B=this.big();return B.find(t=>t.id==D.sel)||B[0]||null},
  days(t){if(!t.from||!t.to||t.to<t.from)return[];const n=Math.min(31,Math.round((pd(t.to)-pd(t.from))/864e5)+1);return[...Array(n)].map((_,i)=>addD(t.from,i))}
 };
 let tripDay='',WX={};
+/* ---- wydarzenia: spotkania, krótkie wyjazdy, święta (lekkie wpisy w tej samej liście; wpis bez pola k = pełny wyjazd) ---- */
+const EVK={sp:['🤝','Spotkanie'],out:['🧳','Krótki wyjazd'],hol:['🎄','Święto / okazja'],ev:['🎉','Wydarzenie'],ot:['📌','Inne']};
+const evList=()=>TRIP.G().list.filter(x=>x.k);
+const evSpan=(e,y)=>{const f=e.from,t=e.to&&e.to>=f?e.to:f;if(!e.yr)return[f,t];const dy=+t.slice(0,4)-+f.slice(0,4);return[y+f.slice(4),(y+dy)+t.slice(4)]};
+const evOn=(e,d)=>{if(!e.from)return false;const y=+d.slice(0,4);for(const yy of(e.yr?[y-1,y,y+1]:[y])){const s=evSpan(e,yy);if(s[0]<=d&&d<=s[1])return true}return false};
+function evNext(e,td){const y=+td.slice(0,4);if(!e.yr)return evSpan(e,y);for(const yy of[y-1,y,y+1]){const s=evSpan(e,yy);if(s[1]>=td)return s}return evSpan(e,y+1)}
 const trDiff=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
 const trShort=d=>pd(d).getDate()+' '+MON[pd(d).getMonth()].slice(0,3);
 const trFull=d=>WD[(pd(d).getDay()+6)%7]+', '+trShort(d);
@@ -21,6 +28,32 @@ const PACK0={'Dokumenty':['Dowód / paszport','Bilety i rezerwacje','Karta płat
 
 /* ---- dane ---- */
 function tripNew(){tripEdit()}
+function evEdit(id,k){const e=id?TRIP.G().list.find(x=>x.id==id):null,kk=e?e.k:(k||'sp');
+ lfModal(`<h3 style="margin-top:0">${e?'Edytuj wydarzenie':'Nowe wydarzenie'}</h3>
+ <div class="f" style="flex-direction:column;align-items:stretch;gap:10px">
+  <label>Rodzaj<select id="ev_k">${Object.entries(EVK).map(([x,v])=>`<option value="${x}" ${x==kk?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select></label>
+  <label>Nazwa<input type="text" id="ev_n" value="${esc(e?e.name:'')}" placeholder="np. Kolacja ze znajomymi"></label>
+  <div class="f"><label>Od<input type="date" id="ev_f" value="${e?e.from:today()}"></label><label>Do (opcjonalnie)<input type="date" id="ev_t" value="${e&&e.to&&e.to!=e.from?e.to:''}"></label></div>
+  <div class="f"><label>Godzina (opcjonalnie)<input type="time" id="ev_h" value="${e?e.time||'':''}"></label><label>Miejsce (opcjonalnie)<input type="text" id="ev_p" value="${esc(e?e.dest||'':'')}"></label></div>
+  <label>Notatka<input type="text" id="ev_o" value="${esc(e?e.notes||'':'')}"></label>
+  <label class="chk"><input type="checkbox" id="ev_y" ${e&&e.yr?'checked':''}> <span>Powtarzaj co roku (święta, urodziny)</span></label>
+ </div>
+ <div class="f" style="margin-top:16px"><button class="pr" onclick="evSave('${id||''}')">Zapisz</button>${e?`<button onclick="evDel('${id}')">Usuń</button>`:''}</div>`)}
+function evSave(id){const n=gv('ev_n').trim(),f=gv('ev_f'),to=gv('ev_t');
+ if(!n){toast('Podaj nazwę');return}if(!f){toast('Podaj datę');return}if(to&&to<f){toast('Data „do” jest przed datą „od”');return}
+ const D=TRIP.D();let e=id?D.list.find(x=>x.id==id):null;if(!e){e={id:uid()};D.list.push(e)}
+ Object.assign(e,{k:gv('ev_k')||'ev',name:n,from:f,to:to||'',time:gv('ev_h'),dest:gv('ev_p').trim(),notes:gv('ev_o').trim(),yr:document.getElementById('ev_y').checked?1:0});
+ lfClose();save();render()}
+function evDel(id){if(!confirm('Usunąć to wydarzenie?'))return;const D=TRIP.D();D.list=D.list.filter(x=>x.id!=id);lfClose();save();render()}
+function evCard(){const L=evList(),td=today();
+ const rows=L.filter(e=>e.from).map(e=>({e,s:evNext(e,td)})),up=rows.filter(r=>r.s[1]>=td).sort((a,b)=>a.s[0]<b.s[0]?-1:1),past=rows.filter(r=>r.s[1]<td).sort((a,b)=>a.s[0]<b.s[0]?1:-1);
+ const row=r=>{const e=r.e,s=r.s,a=trDiff(s[0],td),k=EVK[e.k]||EVK.ot;
+  const when=trShort(s[0])+(s[1]!=s[0]?' – '+trShort(s[1]):'')+(e.time?' · '+esc(e.time):'');
+  const cd=s[1]<td?'minęło':a>0?(a==1?'jutro':'za '+a+' dni'):(s[1]>s[0]&&td<=s[1]?'trwa':'dziś');
+  return`<div class="trow evr" onclick="evEdit('${e.id}')"><span class="evi">${k[0]}</span><div class="tmain"><b>${esc(e.name)}</b><span class="mu">${when}${e.dest?' · '+esc(e.dest):''}${e.yr?' · co roku':''}${e.notes?' · '+esc(e.notes):''}</span></div><span class="evc ${a==0||(s[0]<td&&s[1]>=td)?'now':''}">${cd}</span></div>`};
+ return`<div class="card tcard ta-ev"><div class="row"><b>Wydarzenia</b><button class="sm" onclick="evEdit()">+ Dodaj</button></div>
+  ${up.length?up.map(row).join(''):`<div class="mu">Spotkania ze znajomymi, krótkie wyjazdy, święta — dodaj wydarzenie, a pojawi się też w kalendarzu.</div>`}
+  ${past.length?`<details style="margin-top:8px"><summary class="mu" style="cursor:pointer">Minione (${past.length})</summary>${past.map(row).join('')}</details>`:''}</div>`}
 function tripSel(id){TRIP.D().sel=id;tripDay='';save();render()}
 function tripEdit(id){const t=id?TRIP.G().list.find(x=>x.id==id):null;
  lfModal(`<h3 style="margin-top:0">${t?'Edytuj wyjazd':'Nowy wyjazd'}</h3>
@@ -110,8 +143,8 @@ function sugCard(t,L,inTrip){if(!inTrip||!L.length)return'';const s=[],lo=Math.m
 
 /* ---- widok ---- */
 function tripV(){const D=TRIP.G(),t=TRIP.cur();
- const chips=D.list.length?`<div class="chips tchips">${D.list.map(x=>`<button class="${t&&x.id==t.id?'on':''}" onclick="tripSel('${x.id}')">${esc(x.name||x.dest)}</button>`).join('')}<button onclick="tripNew()">+ Nowy wyjazd</button></div>`:'';
- if(!t)return`<div class="card tempty"><div class="tbig">✈️</div><h2 style="margin:0">Zaplanuj wyjazd</h2><div class="mu" style="margin:6px 0 16px">Miejsce, termin, pogoda, rezerwacje, lista pakowania, plan dni i budżet — w jednym miejscu.</div><button class="pr" onclick="tripNew()">+ Nowy wyjazd</button></div>`;
+ const B=TRIP.big(),chips=`<div class="chips tchips">${B.map(x=>`<button class="${t&&x.id==t.id?'on':''}" onclick="tripSel('${x.id}')">${esc(x.name||x.dest)}</button>`).join('')}<button onclick="tripNew()">+ Nowy wyjazd</button></div>`,evC=evCard();
+ if(!t)return`${evC}<div class="card tempty" style="margin-top:14px"><div class="tbig">✈️</div><h2 style="margin:0">Zaplanuj wyjazd</h2><div class="mu" style="margin:6px 0 16px">Miejsce, termin, pogoda, rezerwacje, lista pakowania, plan dni i budżet — w jednym miejscu.</div><button class="pr" onclick="tripNew()">+ Nowy wyjazd</button></div>`;
  const td=today(),days=TRIP.days(t),n=days.length;
  let cd='',cl='';
  if(t.from){const a=trDiff(t.from,td);
@@ -149,13 +182,13 @@ function tripV(){const D=TRIP.G(),t=TRIP.cur();
   ${t.bud.map(b=>`<div class="pki"><span>${esc(b.n)}</span><span class="f" style="gap:8px"><span>${money(b.a)}</span><button class="x2" onclick="bdDel('${b.id}')" title="Usuń">✕</button></span></div>`).join('')||'<div class="mu" style="margin:6px 0">Dodaj planowane wydatki: nocleg, bilety, jedzenie…</div>'}
   <div class="f pkadd" style="margin-top:10px"><input type="text" id="bd_n" placeholder="Wydatek"><input type="text" id="bd_a" inputmode="decimal" placeholder="Kwota" style="max-width:110px" onkeydown="if(event.key=='Enter')bdAdd()"><button class="pr" onclick="bdAdd()">Dodaj</button></div></div>`;
  const ntC=`<div class="card tcard ta-nt"><div class="row"><b>Notatki</b></div><textarea rows="5" placeholder="Adresy, kontakty, pomysły, rzeczy do załatwienia…" oninput="tripNotes(this)" style="width:100%;resize:vertical;margin-top:8px">${esc(t.notes||'')}</textarea></div>`;
- return`${chips}${hero}<div class="wcols"><div class="wcol">${wxCard(t)}${bkC}${plC}${bdC}${ntC}</div><div class="wcol">${pkC}</div></div>`}
+ return`${chips}${evC}<div style="height:14px"></div>${hero}<div class="wcols"><div class="wcol">${wxCard(t)}${bkC}${plC}${bdC}${ntC}</div><div class="wcol">${pkC}</div></div>`}
 views.trip=()=>tripV();
-TABS.push(['trip','Wyjazd','✈']);
+TABS.push(['trip','Wyjazdy i wydarzenia','✈']);
 
 if(document.head){const st=document.createElement('style');st.textContent=`
 .trb{display:block;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:600;line-height:1.5;padding:0 6px;border-radius:6px;color:#fff;background:color-mix(in srgb,var(--ac) 70%,transparent);cursor:pointer}.lgh .trb{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
-.tchips{margin-bottom:12px}
+.tchips{margin-bottom:12px}.evr{cursor:pointer;align-items:center}.evr .tmain{flex:1}.evi{font-size:20px;width:28px;text-align:center}.evc{font-size:12px;color:var(--mu);white-space:nowrap}.evc.now{color:var(--ac);font-weight:700}.trb.ev{background:color-mix(in srgb,#8b5cf6 70%,transparent)}
 .thero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,var(--card)),var(--card) 70%);border-color:color-mix(in srgb,var(--ac) 35%,var(--line))}
 .thero h2{margin:4px 0 6px;font-size:28px;line-height:1.15}.tdate{color:var(--mu);font-size:15px}
 .tcd{text-align:center;min-width:130px;padding:14px 18px;border-radius:18px;background:color-mix(in srgb,var(--ac) 18%,transparent)}.tcd b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.tcd span{font-size:12px;color:var(--mu)}
