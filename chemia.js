@@ -38,20 +38,20 @@ function econf(z){const o={};let left=z;ESUB.forEach(([k,c])=>{const t=Math.min(
 const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).split('').map(d=>SUP[+d]).join('');
 function econfStr(z){const o=econf(z);return Object.keys(o).filter(k=>o[k]>0).sort((a,b)=>(+a[0])-(+b[0])||'spdf'.indexOf(a[1])-'spdf'.indexOf(b[1])).map(k=>k+sup(o[k])).join(' ')}
 function eshells(z){const o=econf(z),sh={};Object.keys(o).forEach(k=>{if(o[k])sh[k[0]]=(sh[k[0]]||0)+o[k]});return Object.keys(sh).sort().map(k=>sh[k]).join(', ')}
-const CHT={z:6,mode:'kat'};
+const CHT={z:0,mode:'kat'};
 const echue=z=>CHT.mode=='kat'?ECAT[ECZ[z]].h:({s:12,p:150,d:208,f:285})[eblok(z)];
-function eDet(z){const e=EL[z-1],k=ECAT[ECZ[z]],p=epos(z),bl=eblok(z),val=bl=='s'||bl=='p'?(z==2?2:(p[0]<=2?p[0]:p[0]-10)):null,en=EEN[z];
- return`<div class="che-d" style="--h:${k.h}"><div class="che-ds"><small>${z}</small><b>${esc(e.s)}</b><span>${e.m}</span></div><div class="che-di"><h4>${esc(e.n)}</h4><div class="mu">${esc(k.n)}</div>
+function eDet(z){if(!z)return'';const e=EL[z-1],k=ECAT[ECZ[z]],p=epos(z),bl=eblok(z),val=bl=='s'||bl=='p'?(z==2?2:(p[0]<=2?p[0]:p[0]-10)):null,en=EEN[z];
+ return`<div class="che-d" style="--h:${k.h}"><button class="che-x" onclick="eSel(${z})" title="Zamknij" aria-label="Zamknij">✕</button><div class="che-ds"><small>${z}</small><b>${esc(e.s)}</b><span>${e.m}</span></div><div class="che-di"><h4>${esc(e.n)}</h4><div class="mu">${esc(k.n)}</div>
  <dl><dt>Okres</dt><dd>${eper(z)}</dd><dt>Grupa</dt><dd>${egrp(z)}</dd><dt>Blok</dt><dd>${bl}</dd>${z<=38?`<dt>Powłoki (K, L, M…)</dt><dd>${eshells(z)}</dd>`:''}${val!=null?`<dt>Elektrony walencyjne</dt><dd>${val}</dd>`:''}<dt>Elektroujemność (Pauling)</dt><dd>${en!=null?en.toFixed(1).replace('.',','):'—'}</dd></dl>
  ${z<=38?`<div class="che-cf">${econfStr(z)}</div>`:`<div class="mu" style="font-size:12px">Konfiguracje elektronowe – w zakresie podstawy programowej do Z = 38.</div>`}</div></div>`}
-function eSel(z){CHT.z=z;const d=document.getElementById('che-det');if(d)d.innerHTML=eDet(z);document.querySelectorAll('.che-el.on').forEach(x=>x.classList.remove('on'));const c=document.getElementById('el_'+z);if(c)c.classList.add('on')}
+function eSel(z){CHT.z=CHT.z==z?0:z;z=CHT.z;const d=document.getElementById('che-det');if(d)d.innerHTML=eDet(z);document.querySelectorAll('.che-el.on').forEach(x=>x.classList.remove('on'));const c=z&&document.getElementById('el_'+z);if(c)c.classList.add('on')}
 function eMode(m){CHT.mode=m;render()}
 function cheTable(){
  const cells=EL.map(e=>{const[c,r]=epos(e.z);return`<button class="che-el ${e.z==CHT.z?'on':''}" id="el_${e.z}" style="grid-column:${c};grid-row:${r>8?r:r};--h:${echue(e.z)}" onclick="eSel(${e.z})" title="${esc(e.n)}"><small>${e.z}</small><b>${esc(e.s)}</b><span>${esc(e.n)}</span></button>`}).join('');
  const ph=[[6,57,71],[7,89,103]].map(([r,a,b])=>`<div class="che-ph" style="grid-column:3;grid-row:${r}">${a}–${b}</div>`).join('');
  const leg=CHT.mode=='kat'?Object.values(ECAT).map(v=>[v.n,v.h]):[['s',12],['p',150],['d',208],['f',285]];
  return`<div class="card che-pt"><div class="row"><b>Układ okresowy</b><div class="seg2">${[['kat','Kategorie'],['bl','Bloki']].map(([k,n])=>`<button class="${CHT.mode==k?'on':''}" onclick="eMode('${k}')">${n}</button>`).join('')}</div></div>
- <div class="mu" style="font-size:12px;margin:2px 0 8px">Kliknij pierwiastek. Masa (u) i elektroujemność – wg karty CKE; [ ] – masa najtrwalszego izotopu. Podział na kategorie i bloki jest pomocniczy (karta CKE ma tylko: metale, niemetale, półmetale, gazy szlachetne – bez przypisania w danych, które sprawdziłem).</div>
- <div class="che-sc"><div class="che-grid"><div id="che-det" class="che-detc">${eDet(CHT.z)}</div>${cells}${ph}</div></div>
+ <div class="mu" style="font-size:12px;margin:2px 0 8px">Kliknij pierwiastek, żeby zobaczyć dane (ponowny klik lub ✕ zamyka). Masa (u) i elektroujemność – wg karty CKE; [ ] – masa najtrwalszego izotopu. Podział na kategorie i bloki jest pomocniczy (karta CKE ma tylko: metale, niemetale, półmetale, gazy szlachetne – bez przypisania w danych, które sprawdziłem).</div>
+ <div id="che-det">${eDet(CHT.z)}</div><div class="che-sc"><div class="che-grid">${cells}${ph}</div></div>
  <div class="che-leg">${leg.map(([n,h])=>`<span><i style="--h:${h}"></i>${esc(n)}</span>`).join('')}</div></div>`}
 {const b=subjV;subjV=function(){const h=b();return sub=='che'?skPlain('che',h,{title:'Działy materiału',mid:cheTable}):h}}
