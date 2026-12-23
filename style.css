@@ -224,9 +224,9 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 
 /* epoki literackie (epoki.js) */
 .ep-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
-.ep-bar{display:flex;gap:3px;min-width:1180px}
+.ep-bar{display:flex;gap:3px;min-width:1080px}
 .ep-seg{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:130px;padding:26px 8px 8px;text-align:left;border:0;border-radius:10px;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#000) ,var(--c));cursor:pointer;white-space:normal;line-height:1.25}
-.ep-seg b{font-size:13.5px;overflow-wrap:anywhere}.ep-seg .ep-y{font-size:11px;opacity:.9}.ep-seg .ep-b{position:absolute;top:6px;left:8px;font-size:11px;font-weight:700;opacity:.9}
+.ep-seg b{font-size:12px;letter-spacing:-.2px;overflow-wrap:normal}.ep-seg{padding-left:6px;padding-right:6px}.ep-seg .ep-y{font-size:11px;opacity:.9}.ep-seg .ep-b{position:absolute;top:6px;left:8px;font-size:11px;font-weight:700;opacity:.9}
 .ep-seg .ep-p{display:block;height:5px;border-radius:3px;background:rgba(0,0,0,.3);margin-top:4px;overflow:hidden}.ep-seg .ep-p i{display:block;height:100%;background:#fff}
 .ep-seg .ep-nt{position:absolute;top:4px;right:6px;font-size:12px}
 .ep-tbl{min-width:760px}.ep-tr{display:grid;grid-template-columns:1.3fr 1.3fr 2.4fr 1.6fr;gap:10px;padding:9px 6px;border-top:1px solid var(--line);align-items:start;font-size:13px;cursor:pointer}
@@ -239,3 +239,4 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .ep-ul{margin:6px 0 0;padding-left:20px;line-height:1.55}.ep-zap{margin-top:6px;padding:10px 12px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:8px;font-weight:600}
 .ep-dz>div{display:grid;grid-template-columns:1fr 1.4fr 1.6fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.ep-dz em{color:var(--mu);font-style:normal}
 @media(max-width:700px){.ep-dz>div{grid-template-columns:1fr}}
+.pol-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start}.pol-top .card{margin:0}.pol-top .snote textarea{min-height:44px}.ep-wrap{margin-bottom:14px}@media(max-width:700px){.pol-top{grid-template-columns:1fr}}

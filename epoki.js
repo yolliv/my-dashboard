@@ -105,7 +105,13 @@ function epCard(){const seg=EPK.map(e=>{const t=epTop(e),st=t?t.st:0,pc=Math.rou
  const m=EPKS.mode;
  return`<div class="card ep-wrap"><div class="row"><b>Epoki literackie</b><div class="seg2">${[['os','Oś'],['tab','Tablica'],['cw','Ćwicz']].map(([k,n])=>`<button class="${m==k?'on':''}" onclick="${k=='cw'?`epStart('')`:`EPKS.mode='${k}';render()`}">${n}</button>`).join('')}</div></div>
  ${m=='os'?`<div class="mu" style="margin:6px 0 10px">Kliknij epokę, żeby otworzyć jej zakres materiału, lektury i notatki. Pasek pod nazwą pokazuje Twój status tematu.</div><div class="ep-scroll"><div class="ep-bar">${seg}</div></div>`:m=='tab'?`<div class="ep-scroll">${tab}</div>`:epCardsHtml()}</div>`}
-{const b=subjV;subjV=function(){const h=b();return sub=='pol'&&h.includes('<div class="card snote">')?h.replace('<div class="card snote">',epCard()+'<div class="card snote">'):h}}
+/* układ strony „Język polski”: u góry (obok siebie) postęp i notatka, pod nimi epoki na całą szerokość, niżej reszta działów i lektury */
+{const b=subjV;subjV=function(){const h=b();if(sub!='pol')return h;
+ try{const d=document.createElement('div');d.innerHTML=h;const pg=d.querySelector('.polgrid');if(!pg)throw 0;
+  const left=pg.firstElementChild,lek=pg.children[1],kids=[...left.children],i=kids.findIndex(k=>k.classList.contains('snote'));if(i<0||!kids[i+1]||!lek)throw 0;
+  const pr=kids[i+1],sn=kids[i],before=kids.slice(0,i),rest=kids.slice(i+2);
+  return before.map(x=>x.outerHTML).join('')+`<div class="pol-top">${pr.outerHTML}${sn.outerHTML}</div>`+epCard()+`<div class="polgrid"><div>${rest.map(x=>x.outerHTML).join('')}</div>${lek.outerHTML}</div>`}
+ catch(e){return h.replace('<div class="card snote">',epCard()+'<div class="card snote">')}}}
 function epOpen(k){const e=epBy(k),t=e&&epTop(e);if(!t){toast('Nie znaleziono tematu tej epoki');return}ct=t.id;EPKS.k=k;tab='epoka';render();scrollTo(0,0)}
 function epBack(){EPKS.mode=EPKS.mode=='cw'?'os':EPKS.mode;sub='pol';tab='subj';render();scrollTo(0,0)}
 function epNotes(id){EPKS.ret=true;NT.open(id)}
