@@ -1,6 +1,6 @@
 /* my-dashboard — czytelniejsza nawigacja w „Przedmiotach”: jeden pasek zamiast czterech rzędów przycisków
    (Plan/Przedmioty/Sesje + zakładki przedmiotów z kolorową kropką + filtr jako lista). Tylko wygląd — te same akcje co wcześniej. */
-const NAVF=[['all','Wszystkie tematy'],['0','Nie zaczęte'],['1','W trakcie'],['4','Umiem']];
+const NAVF=[['all','Wszystkie'],['0','Nie zaczęte'],['1','W trakcie'],['4','Umiem']];
 {const f=views.subj;views.subj=function(){const h=f();
  try{const d=document.createElement('div');d.innerHTML=h;const sn=d.querySelector('.schnav');if(!sn)return h;
   const r1=sn.nextElementSibling,r2=r1&&r1.nextElementSibling;
