@@ -51,7 +51,7 @@ const EPK=[
   dz:[['Stanisław Wyspiański','Wesele (1901)','symbolika: chocholi taniec, wizje; spór inteligencji z chłopami'],['Władysław Reymont','Chłopi (Nobel 1924)','cykl roku: Jesień, Zima, Wiosna, Lato'],['Kazimierz Przerwa-Tetmajer','Koniec wieku XIX, Melodia mgieł nocnych','dekadentyzm, impresjonizm, nirwana'],['Leopold Staff','Kowal, Deszcz jesienny','umiar, afirmacja życia'],['Bolesław Leśmian','Dusiołek, Topielec','metafizyka, fantazja, neologizmy']],
   mot:['dekadencja, schyłek, Nirwana','chocholi taniec, wesele, chłop jako pan ziemi','artysta i społeczeństwo'],
   zap:'Młoda Polska = nastrój, symbol i schyłek wieku; artysta ponad tłumem.'},
- {k:'dwu',re:/^Dwudziestolecie/,n:'Dwudziestolecie międzywojenne',s:'Dwudziestolecie',h:170,lat:'1918 – 1939',b:'1918',w:1,
+ {k:'dwu',re:/^Dwudziestolecie/,n:'Dwudziestolecie międzywojenne',s:'Międzywojnie',h:170,lat:'1918 – 1939',b:'1918',w:1,
   cez:['Początek: 1918 r. — odzyskanie niepodległości (11 listopada)','Koniec: 1939 r. — wybuch II wojny światowej (1 września)'],
   cech:['wielość nurtów i grup: Skamander, Awangarda Krakowska, futuryzm, ekspresjonizm','groteska, ironia, kryzys wartości, katastrofizm','powieść psychologiczna, rozrachunek z rzeczywistością niepodległej Polski','poezja: kolokwializm, codzienność, miasto'],
   dz:[['Stefan Żeromski','Przedwiośnie (1924)','Cezary Baryka: komunizm, niepodległość, „szklane domy”'],['Witold Gombrowicz','Ferdydurke (1937)','forma i niedojrzałość, „pupa”, „gęba”'],['Julian Tuwim','Skamander: wiersze','poezja codzienności, język potoczny'],['Maria Pawlikowska-Jasnorzewska','miniatury poetyckie','erotyk, ironia'],['Józef Czechowicz','Poezja','katastrofizm; awangarda']],
