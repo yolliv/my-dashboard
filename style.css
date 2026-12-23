@@ -284,3 +284,9 @@ body.bio-theme main,body.bio-theme header.top{position:relative;z-index:1}
 .bio-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:var(--line)}.bio-dot.s1{background:#d5b25a}.bio-dot.s2{background:#d98b6a}.bio-dot.s3{background:#8bbf8f}.bio-dot.s4{background:var(--ac)}
 .bio-q{font-size:17px;line-height:1.45;margin:10px 0 12px}.bio-a{margin:0 0 12px;padding:10px 14px 10px 30px;border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,transparent);line-height:1.5;font-size:14px}
 @media(max-width:860px){.bio-two{grid-template-columns:1fr}.bio-art .a-leaf{display:none}}
+/* biologia: punkty podstawy programowej i opracowania (v91) */
+.bp-r{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px;line-height:1.4}
+.bp-r input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--ac)}
+.bp-r b{color:var(--ac);font-size:12px;margin-right:4px;white-space:nowrap}
+.bp-r:has(input:checked) span{color:var(--mu);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mu) 50%,transparent)}
+.bio-cke table td{padding:5px 0;vertical-align:top;font-size:14px}
