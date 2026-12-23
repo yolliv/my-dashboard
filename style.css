@@ -224,9 +224,9 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 
 /* epoki literackie (epoki.js) */
 .ep-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
-.ep-bar{display:flex;gap:3px;min-width:1080px}
+.ep-bar{display:flex;gap:3px;min-width:1000px}
 .ep-seg{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:130px;padding:26px 8px 8px;text-align:left;border:0;border-radius:10px;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#000) ,var(--c));cursor:pointer;white-space:normal;line-height:1.25}
-.ep-seg b{font-size:12px;letter-spacing:-.2px;overflow-wrap:normal}.ep-seg{padding-left:6px;padding-right:6px}.ep-seg .ep-y{font-size:11px;opacity:.9}.ep-seg .ep-b{position:absolute;top:6px;left:8px;font-size:11px;font-weight:700;opacity:.9}
+.ep-seg b{font-size:11.5px;letter-spacing:-.2px;overflow-wrap:normal}.ep-seg{padding-left:6px;padding-right:6px}.ep-seg .ep-y{font-size:11px;opacity:.9}.ep-seg .ep-b{position:absolute;top:6px;left:8px;font-size:11px;font-weight:700;opacity:.9}
 .ep-seg .ep-p{display:block;height:5px;border-radius:3px;background:rgba(0,0,0,.3);margin-top:4px;overflow:hidden}.ep-seg .ep-p i{display:block;height:100%;background:#fff}
 .ep-seg .ep-nt{position:absolute;top:4px;right:6px;font-size:12px}
 .ep-tbl{min-width:760px}.ep-tr{display:grid;grid-template-columns:1.3fr 1.3fr 2.4fr 1.6fr;gap:10px;padding:9px 6px;border-top:1px solid var(--line);align-items:start;font-size:13px;cursor:pointer}
