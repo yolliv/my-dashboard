@@ -416,3 +416,21 @@ body.ang-theme header.top{z-index:50}
 .ark-key pre{white-space:pre-wrap;font:12.5px/1.45 inherit;margin:6px 0;max-height:260px;overflow:auto;padding:8px;border-radius:8px;background:rgba(128,128,128,.12)}
 .ark-card{margin-top:12px}
 @media(max-width:900px){.ark-tabs{display:flex}.ark-split{grid-template-columns:1fr}.ark-split.t-arkusz .ark-ans,.ark-split.t-klucz .ark-ans{display:none}.ark-split.t-odp .ark-pdf{display:none}.ark-pdf,.ark-ans{height:calc(100vh - 112px)}}
+/* ---- telefon: układ ogólny (v106) ---- */
+html,body{overflow-x:clip}
+@media(max-width:760px){
+ #app{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:max(12px,env(safe-area-inset-top))}
+ .tabs{padding-left:max(6px,env(safe-area-inset-left))!important;padding-right:max(6px,env(safe-area-inset-right))!important}
+ .tabs button{min-width:0;padding:6px 2px!important;white-space:nowrap}.tabs button i{font-size:19px}
+ button{min-height:38px}.seg2 button,.subjtabs button,.chips button,.tdays button,.che-el,.ark-ch button{min-height:0}
+ .f{gap:10px}.f label{flex:1 1 140px;min-width:0}.f input,.f select{width:100%;box-sizing:border-box}
+ input[type=date],input[type=time]{min-height:40px}
+ .card{padding:14px}.card .row{gap:8px;flex-wrap:wrap}
+ .sheet{max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ .navbar{gap:8px;margin-bottom:10px}.navbar .seg2{max-width:100%;overflow-x:auto;scrollbar-width:none}.navbar .seg2::-webkit-scrollbar{display:none}
+ .seg2{max-width:100%;overflow-x:auto;scrollbar-width:none}.seg2::-webkit-scrollbar{display:none}.seg2 button{flex:none;white-space:nowrap}
+ table{font-size:13px}
+ #ark .ark-h{padding:8px 10px;gap:8px}.ark-x{padding:8px 10px}
+ .sk-hero{padding:16px}.sk-hero h2{font-size:24px}
+}
+@media(max-width:380px){h1{font-size:20px}.tabs button{font-size:10px!important}.big{font-size:23px}}
