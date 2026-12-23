@@ -128,11 +128,11 @@ XIII. Węglowodory|Alkeny i alkiny|XIII.3-XIII.5|spalanie, addycja HX, H₂O, X�
 XIII. Węglowodory|Polimery i tworzywa|XIII.6-XIII.7|monomer z polimeru i odwrotnie;tworzywa sztuczne i gazy powstające przy spalaniu;recykling
 XIII. Węglowodory|Węglowodory aromatyczne|XIII.8-XIII.9|delokalizacja elektronów w benzenie;odbarwianie wody bromowej i KMnO₄ (dlaczego benzen nie);halogenowanie, nitrowanie, spalanie;kierujący wpływ podstawników
 XIII. Węglowodory|Identyfikacja i surowce|XIII.10-XIII.12|odróżnianie węglowodorów nasyconych, nienasyconych i aromatycznych;destylacja ropy naftowej i piroliza węgla;liczba oktanowa, kraking i reforming
-XIV. Alkohole i fenole|Alkohole: budowa i reakcje|XIV.1-XIV.5|alkohole I-, II-, III-rzędowe;reakcje z HCl i HBr, Na, odwodnienie, estryfikacja;utlenianie alkoholi (I, II, III-rz.) i odróżnianie III-rz.;równania z KMnO₄ w środowisku kwasowym
-XIV. Alkohole i fenole|Glikole i glicerol|XIV.3|porównanie alkoholi mono- i polihydroksylowych;próba z Cu(OH)₂;etano-1,2-diol i propano-1,2,3-triol
-XIV. Alkohole i fenole|Fenole|XIV.6-XIV.7|reakcje fenolu z Na, NaOH, Br₂, HNO₃;próba z FeCl₃;kwasowość fenolu w porównaniu z H₂CO₃
-XIV. Alkohole i fenole|Otrzymywanie i zastosowania|XIV.8-XIV.9|drogi od węglowodorów do alkoholi i fenoli;otrzymywanie, właściwości i zastosowania
-XV. Aldehydy i ketony|Aldehydy i ketony|XV.1-XV.3|grupa karbonylowa i różnice w budowie;próba Tollensa i Trommera;otrzymywanie, właściwości i zastosowania
+XIV. Hydroksylowe pochodne węglowodorów – alkohole i fenole|Alkohole: budowa i reakcje|XIV.1-XIV.5|alkohole I-, II-, III-rzędowe;reakcje z HCl i HBr, Na, odwodnienie, estryfikacja;utlenianie alkoholi (I, II, III-rz.) i odróżnianie III-rz.;równania z KMnO₄ w środowisku kwasowym
+XIV. Hydroksylowe pochodne węglowodorów – alkohole i fenole|Glikole i glicerol|XIV.3|porównanie alkoholi mono- i polihydroksylowych;próba z Cu(OH)₂;etano-1,2-diol i propano-1,2,3-triol
+XIV. Hydroksylowe pochodne węglowodorów – alkohole i fenole|Fenole|XIV.6-XIV.7|reakcje fenolu z Na, NaOH, Br₂, HNO₃;próba z FeCl₃;kwasowość fenolu w porównaniu z H₂CO₃
+XIV. Hydroksylowe pochodne węglowodorów – alkohole i fenole|Otrzymywanie i zastosowania|XIV.8-XIV.9|drogi od węglowodorów do alkoholi i fenoli;otrzymywanie, właściwości i zastosowania
+XV. Związki karbonylowe – aldehydy i ketony|Aldehydy i ketony|XV.1-XV.3|grupa karbonylowa i różnice w budowie;próba Tollensa i Trommera;otrzymywanie, właściwości i zastosowania
 XVI. Kwasy karboksylowe|Budowa i otrzymywanie|XVI.1-XVI.3|grupa karboksylowa, reszta kwasowa;kwasy alifatyczne i aromatyczne;otrzymywanie z alkoholi i aldehydów;dysocjacja i nazwy jonów
 XVI. Kwasy karboksylowe|Reakcje, moc kwasów i hydroksykwasy|XVI.4-XVI.8|sole, estry, amidy;wpływ długości łańcucha i podstawników na moc kwasu;doświadczalne porównanie mocy kwasów;hydroksykwasy, laktydy, laktony, poliestry;zastosowania
 XVII. Estry i tłuszcze|Estry i estryfikacja|XVII.1-XVII.3|budowa estrów i wiązanie estrowe;estryfikacja i rola H₂SO₄;przesuwanie równowagi estryfikacji i hydrolizy
