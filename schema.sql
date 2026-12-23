@@ -138,3 +138,17 @@ create trigger study_hist_trg after update on public.study_notes
 --        insert into public.study_sessions(user_id,id) values ('UUID-KONTA-A','x');  -- błąd RLS
 --        rollback;
 -- =====================================================================
+
+-- =====================================================================
+-- KOPIE ZAPASOWE (migawki wybranych danych, tylko do odczytu dla właściciela; zapis wyłącznie z panelu SQL/MCP)
+-- =====================================================================
+create table if not exists public.study_backups (
+  hid bigint generated always as identity primary key,
+  user_id uuid not null,
+  label text not null,
+  created_at timestamptz not null default now(),
+  payload jsonb not null
+);
+alter table public.study_backups enable row level security;
+drop policy if exists study_backups_own_select on public.study_backups;
+create policy study_backups_own_select on public.study_backups for select to authenticated using (user_id = (select auth.uid()));
