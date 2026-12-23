@@ -4,41 +4,41 @@
    opisy „co musisz umieć” są sformułowane własnymi słowami.
    Format wiersza: dział | temat | punkty podstawy | co musisz umieć (oddzielone średnikami). Nie zmieniaj kolejności wierszy ani id. */
 const PODST={
- mat:{n:'Matematyka',lvl:'zakres podstawowy',src:`I. Liczby rzeczywiste|Działania, potęgi i pierwiastki|I.1,I.3-I.5|działania na liczbach rzeczywistych;własności pierwiastków dowolnego stopnia;potęga o wykładniku wymiernym i jej własności;pierwiastek jako potęga o wykładniku 1/n;porównywanie potęg o tej samej podstawie lub wykładniku
-I. Liczby rzeczywiste|Logarytmy|I.1,I.9|definicja logarytmu i związek z potęgowaniem;log(ab), log(a/b), log a^n;zamiana podstawy;obliczanie wartości wyrażeń z logarytmami
-I. Liczby rzeczywiste|Podzielność i dowody arytmetyczne|I.2|liczby pierwsze i złożone, NWD i NWW;cechy podzielności;reszty z dzielenia;proste dowody (np. n³−n podzielne przez 6, kwadrat liczby nieparzystej)
-I. Liczby rzeczywiste|Przedziały i wartość bezwzględna|I.6-I.7|zapis i działania na przedziałach (suma, część wspólna, różnica);interpretacja geometryczna ∣x−a∣;równania i nierówności z wartością bezwzględną
-I. Liczby rzeczywiste|Procenty, lokaty i kredyty|I.8|procent i punkt procentowy;zmiany procentowe wielokrotne;procent składany i kapitalizacja;oprocentowanie lokat i kredytów, zadania tekstowe
-II. Wyrażenia algebraiczne|Wzory skróconego mnożenia|II.1|(a±b)², a²−b², (a±b)³, a³±b³;rozkład na czynniki;upraszczanie wyrażeń i usuwanie niewymierności z mianownika
-II. Wyrażenia algebraiczne|Wielomiany i wyrażenia wymierne|II.2-II.4|dodawanie, mnożenie i dzielenie wielomianów;wyłączanie wspólnego czynnika przed nawias;dziedzina wyrażenia wymiernego;skracanie, mnożenie i dzielenie ułamków algebraicznych
-III. Równania i nierówności|Równania i nierówności liniowe|III.1-III.3|przekształcenia równoważne;równania sprzeczne i tożsamościowe;nierówności liniowe i ich zbiór rozwiązań na osi
-III. Równania i nierówności|Równania i nierówności kwadratowe|III.4|delta, pierwiastki, wzory Viète’a;postać iloczynowa i kanoniczna;nierówność kwadratowa z szkicu paraboli;równania i nierówności z parametrem (typowe zadania)
-III. Równania i nierówności|Równania wielomianowe i wymierne|III.5|rozwiązywanie przez rozkład na czynniki (wyłączanie, grupowanie);równania w postaci iloczynowej;równania wymierne i dziedzina
-IV. Układy równań|Układy równań liniowych|IV.1-IV.2|metoda podstawiania i przeciwnych współczynników;układ oznaczony, nieoznaczony, sprzeczny i interpretacja geometryczna;zadania tekstowe prowadzące do układów (ruch, mieszaniny, praca)
-V. Funkcje|Pojęcie funkcji i odczytywanie własności|V.1-V.4|dziedzina, zbiór wartości, argument i wartość;sposoby opisu funkcji (wzór, tabela, wykres);miejsca zerowe, monotoniczność, ekstrema, zbiór wartości z wykresu;znak funkcji
-V. Funkcje|Funkcja liniowa|V.5-V.6,V.11|współczynnik kierunkowy i wyraz wolny;wzór funkcji z dwóch punktów lub z wykresu;funkcje rosnące, malejące i stałe;zastosowania w zadaniach praktycznych
-V. Funkcje|Funkcja kwadratowa|V.7-V.11|postać ogólna, kanoniczna i iloczynowa;wierzchołek paraboli, oś symetrii;wyznaczanie wzoru z danych;najmniejsza i największa wartość w przedziale domkniętym;zadania o zastosowaniach
-V. Funkcje|Przekształcenia wykresów|V.12|przesunięcie o wektor, symetria względem osi;wykres ∣f(x)∣, f(∣x∣), −f(x), f(−x);odczytywanie wzoru po przekształceniu
-V. Funkcje|Proporcjonalność odwrotna, wykładnicza i logarytmiczna|V.13-V.14|wykres i własności y=a/x;funkcja wykładnicza (rosnąca/malejąca);funkcja logarytmiczna i jej związek z wykładniczą;zastosowania w procentach składanych i rozpadzie
-VI. Ciągi|Ciągi: wzór ogólny i rekurencja|VI.1-VI.3|wyrazy ciągu z wzoru ogólnego i rekurencyjnego;monotoniczność ciągu;ciąg jako funkcja na liczbach naturalnych
-VI. Ciągi|Ciąg arytmetyczny|VI.4-VI.5,VI.7|różnica ciągu, wzór na an;suma n początkowych wyrazów;własność środkowego wyrazu;zadania z treścią
-VI. Ciągi|Ciąg geometryczny|VI.4,VI.6-VI.7|iloraz ciągu, wzór na an;suma n początkowych wyrazów;własność środkowego wyrazu;związek z procentem składanym
-VII. Trygonometria|Funkcje trygonometryczne kąta|VII.1-VII.2,VII.4|sin, cos, tg w trójkącie prostokątnym i dla kątów 0°–180°;wartości dla 30°, 45°, 60°;tożsamości sin²α+cos²α=1 i tgα=sinα/cosα;rozwiązywanie trójkątów prostokątnych
-VII. Trygonometria|Twierdzenia sinusów i cosinusów|VII.3|twierdzenie sinusów i promień okręgu opisanego;twierdzenie cosinusów;pole trójkąta ½ab·sinγ;rozwiązywanie dowolnych trójkątów
-VIII. Planimetria|Okręgi, styczne i kąty|VIII.1,VIII.5-VIII.6|cięciwy, średnice, styczne i promień;kąt wpisany i środkowy oraz kąt między styczną a cięciwą;długość łuku i pole wycinka koła
-VIII. Planimetria|Trójkąty i punkty szczególne|VIII.2,VIII.10|rodzaje trójkątów, nierówność trójkąta, twierdzenie Pitagorasa;środek okręgu opisanego i wpisanego, ortocentrum, środek ciężkości;dwusieczne, symetralne, wysokości, środkowe
-VIII. Planimetria|Czworokąty i wielokąty foremne|VIII.3-VIII.4|własności prostokąta, równoległoboku, rombu, trapezu;wzory na pola;wielokąty foremne: kąty, pola, okręgi wpisany i opisany;okrąg wpisany i opisany na czworokącie
-VIII. Planimetria|Twierdzenie Talesa i podobieństwo|VIII.7-VIII.9|twierdzenie Talesa i odwrotne;cechy podobieństwa trójkątów (bbb, kkk, bkb);skala podobieństwa i stosunek obwodów i pól
-VIII. Planimetria|Dowody geometryczne i zastosowania trygonometrii|VIII.11-VIII.12|schemat prostego dowodu geometrycznego;zastosowanie sin/cos/tg do długości i pól;zadania z kombinacją twierdzeń
-IX. Geometria analityczna|Proste na płaszczyźnie|IX.1-IX.3|równanie kierunkowe i ogólne prostej;proste równoległe i prostopadłe;odległość punktów, środek odcinka;prosta przez dwa punkty
-IX. Geometria analityczna|Okrąg i symetrie w układzie współrzędnych|IX.4-IX.5|równanie okręgu (x−a)²+(y−b)²=r²;położenie punktu i prostej względem okręgu;symetria względem osi i punktu, obrazy figur
-X. Stereometria|Proste i płaszczyzny w przestrzeni|X.1-X.2|wzajemne położenie prostych i płaszczyzn;kąt prostej z płaszczyzną;kąt dwuścienny i rzut prostokątny
-X. Stereometria|Graniastosłupy i ostrosłupy|X.3,X.5|objętość i pole powierzchni;przekątne i kąty między ścianami, krawędziami i przekątnymi;ostrosłup prawidłowy: wysokość, apotema
-X. Stereometria|Bryły obrotowe i podobieństwo brył|X.4-X.6|walec, stożek, kula: objętość i pole powierzchni;kąt nachylenia tworzącej, przekrój osiowy;stosunek objętości brył podobnych
-XI. Kombinatoryka|Reguła mnożenia i dodawania|XI.1-XI.2|zliczanie wyników w prostych sytuacjach;reguła mnożenia i dodawania;permutacje, wariacje (z powtórzeniami i bez) w prostych zadaniach
-XII. Rachunek prawdopodobieństwa i statystyka|Prawdopodobieństwo klasyczne|XII.1|zdarzenie elementarne, przestrzeń zdarzeń Ω;model klasyczny P(A)=∣A∣/∣Ω∣;zdarzenie przeciwne, prawdopodobieństwo sumy;drzewo stochastyczne
-XII. Rachunek prawdopodobieństwa i statystyka|Statystyka opisowa|XII.2|średnia arytmetyczna i ważona;mediana i dominanta;odczytywanie danych z diagramów i tabel
-XIII. Optymalizacja|Zadania optymalizacyjne z funkcją kwadratową|XIII.1|budowanie funkcji celu i dziedziny;wierzchołek paraboli jako ekstremum;interpretacja wyniku w kontekście zadania`},
+ mat:{n:'Matematyka',lvl:'zakres podstawowy',src:`I. Liczby rzeczywiste|Działania, potęgi i pierwiastki|I.1,I.3-I.5|działania na liczbach rzeczywistych: dodawanie, odejmowanie, mnożenie, dzielenie, potęgi, pierwiastki, logarytmy;własności pierwiastków dowolnego stopnia (także nieparzystego z liczby ujemnej);związek pierwiastków z potęgami, prawa działań na potęgach i pierwiastkach;monotoniczność potęgowania zależnie od podstawy większej lub mniejszej od 1
+I. Liczby rzeczywiste|Logarytmy|I.1,I.9|związek logarytmu z potęgowaniem;logarytm iloczynu, ilorazu i potęgi;działania na liczbach z logarytmami
+I. Liczby rzeczywiste|Podzielność i dowody arytmetyczne|I.2|proste dowody dotyczące podzielności liczb całkowitych i reszt z dzielenia
+I. Liczby rzeczywiste|Przedziały i wartość bezwzględna|I.6-I.7|zapis przedziałów liczbowych i zaznaczanie ich na osi liczbowej;interpretacja geometryczna wartości bezwzględnej;rozwiązywanie równań typu |x+4|=5
+I. Liczby rzeczywiste|Procenty, lokaty i kredyty|I.8|potęgi i pierwiastki w zastosowaniach praktycznych: procent składany, zysk z lokat, koszt kredytów
+II. Wyrażenia algebraiczne|Wzory skróconego mnożenia|II.1|wzory skróconego mnożenia na (a±b)² i a²−b²
+II. Wyrażenia algebraiczne|Wielomiany i wyrażenia wymierne|II.2-II.4|dodawanie, odejmowanie i mnożenie wielomianów jednej i wielu zmiennych;wyłączanie jednomianu przed nawias;mnożenie i dzielenie wyrażeń wymiernych
+III. Równania i nierówności|Równania i nierówności liniowe|III.1-III.3|przekształcanie równań i nierówności w sposób równoważny;równania sprzeczne i tożsamościowe;nierówności liniowe z jedną niewiadomą
+III. Równania i nierówności|Równania i nierówności kwadratowe|III.4|równania i nierówności kwadratowe
+III. Równania i nierówności|Równania wielomianowe i wymierne|III.5|rozwiązywanie równań W(x)=0 dla wielomianów danych w postaci iloczynowej
+IV. Układy równań|Układy równań liniowych|IV.1-IV.2|układy równań liniowych z dwiema niewiadomymi i ich interpretacja geometryczna;zadania tekstowe prowadzące do układów równań
+V. Funkcje|Pojęcie funkcji i odczytywanie własności|V.1-V.4|funkcja jako jednoznaczne przyporządkowanie: opis słowny, tabela, wykres, wzór;obliczanie wartości funkcji ze wzoru;odczytywanie z tabel, wykresów i wzorów;z wykresu: dziedzina, zbiór wartości, miejsca zerowe, monotoniczność, ekstrema
+V. Funkcje|Funkcja liniowa|V.5-V.6,V.11|interpretacja współczynników we wzorze funkcji liniowej;wyznaczanie funkcji liniowej z wykresu lub własności;własności funkcji liniowej i kwadratowej w zadaniach geometrycznych i fizycznych
+V. Funkcje|Funkcja kwadratowa|V.7-V.11|szkic wykresu funkcji kwadratowej ze wzoru;interpretacja współczynników w postaci ogólnej, kanonicznej i iloczynowej;wyznaczanie wzoru z własności lub wykresu;najmniejsza i największa wartość na przedziale domkniętym
+V. Funkcje|Przekształcenia wykresów|V.12|szkicowanie wykresów y=f(x−a) i y=f(x)+b na podstawie wykresu y=f(x)
+V. Funkcje|Proporcjonalność odwrotna, wykładnicza i logarytmiczna|V.13-V.14|funkcja f(x)=a/x i proporcjonalność odwrotna (także w zastosowaniach);funkcje wykładnicza i logarytmiczna w zastosowaniach praktycznych
+VI. Ciągi|Ciągi: wzór ogólny i rekurencja|VI.1-VI.3|obliczanie wyrazów ciągu z wzoru ogólnego i początkowych wyrazów ciągu zadanego rekurencyjnie;sprawdzanie w prostych przypadkach, czy ciąg jest rosnący lub malejący
+VI. Ciągi|Ciąg arytmetyczny|VI.4-VI.5,VI.7|sprawdzanie, czy ciąg jest arytmetyczny;wzór na n-ty wyraz i sumę n początkowych wyrazów ciągu arytmetycznego;własności ciągów w zadaniach, także z kontekstem praktycznym
+VI. Ciągi|Ciąg geometryczny|VI.4,VI.6-VI.7|sprawdzanie, czy ciąg jest geometryczny;wzór na n-ty wyraz i sumę n początkowych wyrazów ciągu geometrycznego;własności ciągów w zadaniach, także z kontekstem praktycznym
+VII. Trygonometria|Funkcje trygonometryczne kąta|VII.1-VII.2,VII.4|definicje sin, cos i tg dla kątów od 0° do 180°, wartości dla 30°, 45°, 60°;sin²α+cos²α=1 i tgα=sinα/cosα;rozwiązywanie trójkątów prostokątnych
+VII. Trygonometria|Twierdzenia sinusów i cosinusów|VII.3|stosowanie twierdzeń sinusów i cosinusów;wzór na pole trójkąta z funkcją trygonometryczną
+VIII. Planimetria|Okręgi, styczne i kąty|VIII.1,VIII.5-VIII.6|promienie, średnice, długości cięciw i odcinków stycznych (z tw. Pitagorasa);własności kątów wpisanych i środkowych;wzory na pole wycinka koła i długość łuku
+VIII. Planimetria|Trójkąty i punkty szczególne|VIII.2,VIII.10|rozpoznawanie trójkątów po bokach: twierdzenie odwrotne do tw. Pitagorasa i cosinusów, większy kąt leży naprzeciw dłuższego boku;punkty szczególne trójkąta (środki okręgów, ortocentrum, środek ciężkości) i ich własności
+VIII. Planimetria|Czworokąty i wielokąty foremne|VIII.3-VIII.4|własności kątów i przekątnych w prostokątach, równoległobokach, rombach i trapezach;wielokąty foremne i ich podstawowe własności
+VIII. Planimetria|Twierdzenie Talesa i podobieństwo|VIII.7-VIII.9|twierdzenie Talesa;cechy podobieństwa trójkątów;zależności obwodów i pól figur podobnych
+VIII. Planimetria|Dowody geometryczne i zastosowania trygonometrii|VIII.11-VIII.12|przeprowadzanie dowodów geometrycznych;funkcje trygonometryczne do obliczania długości odcinków i pól figur
+IX. Geometria analityczna|Proste na płaszczyźnie|IX.1-IX.3|wzajemne położenie prostych z równań, wspólny punkt dwóch prostych;równania prostych (kierunkowe, ogólne) o zadanych własnościach;odległość dwóch punktów
+IX. Geometria analityczna|Okrąg i symetrie w układzie współrzędnych|IX.4-IX.5|równanie okręgu o środku (a, b) i promieniu r;obrazy okręgów i wielokątów w symetriach osiowych i środkowej względem początku układu
+X. Stereometria|Proste i płaszczyzny w przestrzeni|X.1-X.2|wzajemne położenie prostych w przestrzeni, w tym proste prostopadłe nieprzecinające się;kąt między prostą a płaszczyzną i kąt dwuścienny
+X. Stereometria|Graniastosłupy i ostrosłupy|X.3,X.5|kąty między odcinkami i ścianami w graniastosłupach i ostrosłupach;objętości i pola powierzchni graniastosłupów i ostrosłupów
+X. Stereometria|Bryły obrotowe i podobieństwo brył|X.4-X.6|kąty w walcach i stożkach;objętości i pola powierzchni walca, stożka i kuli;zależność objętości brył podobnych
+XI. Kombinatoryka|Reguła mnożenia i dodawania|XI.1-XI.2|zliczanie obiektów w prostych sytuacjach kombinatorycznych;reguły mnożenia i dodawania, także łącznie, z przykładami
+XII. Rachunek prawdopodobieństwa i statystyka|Prawdopodobieństwo klasyczne|XII.1|prawdopodobieństwo w modelu klasycznym
+XII. Rachunek prawdopodobieństwa i statystyka|Statystyka opisowa|XII.2|średnia arytmetyczna i ważona;mediana i dominanta
+XIII. Optymalizacja|Zadania optymalizacyjne z funkcją kwadratową|XIII.1|zadania optymalizacyjne opisane funkcją kwadratową`},
  pol:{n:'Język polski',lvl:'zakres podstawowy',src:`I. Kształcenie literackie: epoki i lektury|Antyk i Biblia|I.1.1,I.1.7,I.1.10|Mitologia Parandowskiego (cz. I Grecja), Antygona, Iliada (fragmenty), Horacy;Biblia: Księga Rodzaju, Hioba, Koheleta, Pieśń nad Pieśniami, Psalmy, Apokalipsa;tragedia grecka, katharsis, motywy biblijne i antyczne
 I. Kształcenie literackie: epoki i lektury|Średniowiecze|I.1.1,I.1.7|Bogurodzica, Lament świętokrzyski, Rozmowa Mistrza Polikarpa ze Śmiercią, Pieśń o Rolandzie (fragmenty);danse macabre, ideał rycerza, ascety i władcy;teocentryzm
 I. Kształcenie literackie: epoki i lektury|Renesans|I.1.1,I.1.7|Jan Kochanowski: Pieśń IX (ks. I), Pieśń V (ks. II), treny IX, X, XI;humanizm, horacjanizm;stoicyzm i epikureizm
