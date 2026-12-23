@@ -291,3 +291,34 @@ body.bio-theme main,body.bio-theme header.top{position:relative;z-index:1}
 .bp-r:has(input:checked) span{color:var(--mu);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mu) 50%,transparent)}
 .bio-cke table td{padding:5px 0;vertical-align:top;font-size:14px}
 .bio-sech{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:4px 0 12px}.bio-nav{display:flex;gap:8px;align-items:center}.bio-nav .wn-b{width:40px;height:36px;font-size:20px;line-height:1;padding:0}.bio-nav .wn-b:disabled{opacity:.3}
+
+/* język polski: ciepły styl, hero, archiwum epok (v94) */
+body.pol-theme{--ac:#d9743a;--bg:#21170f;--card:#2c2018;--line:#4a3626;--mu:#b59c88}
+:root[data-theme=light] body.pol-theme{--ac:#b8501f;--bg:#f1e4d3;--card:#faf2e6;--line:#dcc6ad;--mu:#85674f}
+body.pol-theme::before,body.pol-theme::after{content:"";position:fixed;pointer-events:none;z-index:0;background-repeat:no-repeat;background-size:contain;opacity:.05}
+body.pol-theme::before{right:-40px;bottom:-30px;width:420px;height:420px;background-image:var(--pol-books)}
+body.pol-theme::after{left:-30px;top:130px;width:150px;height:150px;background-image:var(--pol-quill);opacity:.05}
+:root[data-theme=light] body.pol-theme::before,:root[data-theme=light] body.pol-theme::after{filter:invert(1);opacity:.07}
+body.pol-theme main,body.pol-theme header.top{position:relative;z-index:1}
+.sk-hero.pol{background:linear-gradient(120deg,#6e2a14,#a8431c 55%,#d28a3e)}
+.sk-art .a-b1{right:150px;bottom:-24px;width:180px;height:180px;background-image:var(--pol-books);opacity:.3;transform:rotate(6deg)}
+.sk-art .a-b2{right:22px;top:-18px;width:130px;height:130px;background-image:var(--pol-quill);opacity:.38;transform:rotate(8deg)}
+.sk-art .a-b3{right:84px;top:14px;width:80px;height:80px;background-image:var(--pol-scroll);opacity:.26}
+.sk-art .a-b4{right:-14px;bottom:-4px;width:120px;height:120px;background-image:var(--pol-book);opacity:.16;transform:rotate(-14deg)}
+@media(max-width:860px){.sk-art .a-b1{display:none}}
+.sk-lek .lek{position:static;max-height:none}
+/* epoki jako archiwum: pergamin, szeryfy, wyblakłe pigmenty */
+body.pol-theme .ep-wrap{position:relative;font-family:Georgia,'Palatino Linotype',Palatino,'Times New Roman',serif;background:#3a2c1d;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 20% 0%,rgba(224,176,96,.16),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(0,0,0,.28),transparent 55%);border:1px solid #6b4f33;box-shadow:inset 0 0 0 5px #3a2c1d,inset 0 0 0 6px rgba(214,170,100,.5),inset 0 0 42px rgba(0,0,0,.4);padding:22px 24px;color:#ecd9b8}
+:root[data-theme=light] body.pol-theme .ep-wrap{background:#ecd9b0;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 20% 0%,rgba(255,244,214,.7),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(130,86,34,.22),transparent 55%);border-color:#b99966;box-shadow:inset 0 0 0 5px #ecd9b0,inset 0 0 0 6px rgba(140,96,44,.5),inset 0 0 40px rgba(130,86,34,.25);color:#4a3520}
+body.pol-theme .ep-wrap .row>b{font-size:20px;letter-spacing:.5px;font-variant:small-caps}
+body.pol-theme .ep-wrap .mu,body.pol-theme .ep-wrap .ep-th{color:inherit;opacity:.72}
+body.pol-theme .ep-wrap .seg2{background:rgba(0,0,0,.22);border:1px solid rgba(214,170,100,.4)}
+body.pol-theme .ep-wrap .seg2 button{color:inherit;font-family:inherit}
+body.pol-theme .ep-wrap .seg2 button.on{background:#b8501f;color:#fff}
+body.pol-theme .ep-seg{filter:sepia(.45) saturate(.75) brightness(.92);border-radius:3px 3px 10px 10px;border-top:4px double rgba(255,236,190,.65);box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.28);font-family:Georgia,'Palatino Linotype',serif}
+body.pol-theme .ep-seg:hover{filter:sepia(.3) saturate(.9) brightness(1.02);transform:translateY(-2px)}
+body.pol-theme .ep-tr{border-top-color:rgba(214,170,100,.3)}
+body.pol-theme .ep-tr:not(.ep-th):hover{background:rgba(214,170,100,.14)}
+body.pol-theme .ep-card,body.pol-theme .ep-a{font-family:Georgia,'Palatino Linotype',serif;background-color:rgba(214,170,100,.1)}
+body.pol-theme .ep-hero{filter:sepia(.4) saturate(.8);font-family:Georgia,'Palatino Linotype',serif;border:1px solid rgba(255,236,190,.4);box-shadow:inset 0 0 0 4px rgba(0,0,0,.12),inset 0 0 0 5px rgba(255,236,190,.4)}
+body.pol-theme .ep-page h1,body.pol-theme .ep-page h3{font-family:Georgia,'Palatino Linotype',serif}
