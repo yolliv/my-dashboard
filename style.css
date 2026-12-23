@@ -323,3 +323,27 @@ body.pol-theme .ep-card,body.pol-theme .ep-a{font-family:Georgia,'Palatino Linot
 body.pol-theme .ep-hero{filter:sepia(.4) saturate(.8);font-family:Georgia,'Palatino Linotype',serif;border:1px solid rgba(255,236,190,.4);box-shadow:inset 0 0 0 4px rgba(0,0,0,.12),inset 0 0 0 5px rgba(255,236,190,.4)}
 body.pol-theme .ep-page h1,body.pol-theme .ep-page h3{font-family:Georgia,'Palatino Linotype',serif}
 body.bio-theme header.top,body.pol-theme header.top{z-index:50}
+/* matematyka: niebieski styl, symbole, tablica kredowa (v96) */
+body.mat-theme{--ac:#4f8fe0;--bg:#16202e;--card:#1d2a3b;--line:#2b3d55;--mu:#8fa5c0}
+:root[data-theme=light] body.mat-theme{--ac:#2f6fc4;--bg:#e3ecf7;--card:#f1f6fc;--line:#c7d6ea;--mu:#5c7391}
+body.mat-theme::before,body.mat-theme::after{content:"";position:fixed;pointer-events:none;z-index:0;background-repeat:no-repeat;background-size:contain;opacity:.045}
+body.mat-theme::before{right:-30px;bottom:-30px;width:440px;height:440px;background-image:var(--mat-scat)}
+body.mat-theme::after{left:-40px;top:140px;width:180px;height:180px;background-image:var(--mat-pi);opacity:.04}
+:root[data-theme=light] body.mat-theme::before,:root[data-theme=light] body.mat-theme::after{filter:invert(1);opacity:.07}
+body.mat-theme main,body.mat-theme header.top{position:relative;z-index:1}
+body.mat-theme header.top{z-index:50}
+.sk-hero.mat{background:linear-gradient(120deg,#103a78,#2a68bd 55%,#58a2e6)}
+.sk-hero.mat .a-b1{background-image:var(--mat-pi);opacity:.3;right:170px;bottom:-30px;width:170px;height:170px;transform:rotate(-6deg)}
+.sk-hero.mat .a-b2{background-image:var(--mat-pct);opacity:.34;right:20px;top:-26px;width:140px;height:140px;transform:rotate(10deg)}
+.sk-hero.mat .a-b3{background-image:var(--mat-sqrt);opacity:.26;right:96px;top:18px;width:90px;height:90px}
+.sk-hero.mat .a-b4{background-image:var(--mat-sum);opacity:.18;right:-10px;bottom:-10px;width:110px;height:110px;transform:rotate(-12deg)}
+.mat-chalk{background:radial-gradient(ellipse at 30% 20%,#2c4237,#1d2c25 70%);border:7px solid #8a5a2b;border-radius:10px;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.4);color:#eef3e6;font-family:'Bradley Hand','Chalkboard SE','Marker Felt','Comic Sans MS',cursive;margin-bottom:12px}
+:root[data-theme=light] .mat-chalk{background:radial-gradient(ellipse at 30% 20%,#34503f,#233a2d 70%)}
+.mc-h b{font-size:20px;letter-spacing:.5px}
+.mc-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.mc-tabs button{background:transparent;border:1.5px dashed rgba(238,243,230,.5);color:#eef3e6;font-family:inherit;border-radius:8px;padding:4px 12px;font-size:14px}
+.mc-tabs button.on{background:rgba(238,243,230,.16);border-style:solid}
+.mc-l{margin:6px 0 4px;padding-left:22px;font-size:19px;line-height:1.75;list-style:none;columns:2;column-gap:28px;text-shadow:0 0 1px rgba(238,243,230,.4)}
+.mc-l li{break-inside:avoid;position:relative}.mc-l li::before{content:"›";position:absolute;left:-16px;opacity:.6}
+.mc-f{font-size:12px;opacity:.6;margin-top:6px;font-family:system-ui,sans-serif}
+@media(max-width:760px){.mc-l{columns:1;font-size:17px}.sk-hero.mat .a-b1{display:none}}

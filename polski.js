@@ -25,9 +25,12 @@ function skHero(k,chips){const c=SK.cfg[k],all=skAll(k),n=all.length,um=all.filt
  return`<div class="bio-hero sk-hero ${c.hero}"><div class="bio-art sk-art"><i class="a-b1"></i><i class="a-b2"></i><i class="a-b3"></i><i class="a-b4"></i></div>
   <div class="bio-hl"><span class="bio-kick">${esc(c.kick)}</span><h2>${esc(c.title)}</h2>
   <div class="bio-chips"><span><b>${um}</b>/${n} opanowane</span><span><b>${wt}</b> w trakcie</span><span><b>${due}</b> do powtórki</span>${chips||''}${dl!=null?`<span>egzamin za <b>${dl}</b> dni${pace?` · ok. <b>${pace}</b> tem./tydz.`:''}</span>`:''}</div></div></div>`}
-function skMap(k,title,extra){const c=SK.cfg[k],L=S.syl[k]||[];
- return`<div class="card bio-map"><div class="row"><b>${esc(title)}</b><span class="mu" style="font-size:12px">kliknij, żeby otworzyć</span></div><div class="bio-grid" style="margin-top:10px">${L.map(x=>{const pc=prog(x.t),um=x.t.filter(t=>t.st==4).length;
-  return`<button class="bio-c" onclick="skOpen('${k}','${x.id}')" style="--p:${pc}"><span class="bio-ci">${c.icons[x.id]||'📖'}</span><span class="bio-cn">${esc(x.n)}</span><span class="bio-cb"><i style="width:${pc}%"></i></span><small>${um}/${x.t.length} umiem · ${pc}%</small></button>`}).join('')+(extra||'')}</div></div>`}
+function skTile(k,x){const c=SK.cfg[k],pc=prog(x.t),um=x.t.filter(t=>t.st==4).length;
+ return`<button class="bio-c" onclick="skOpen('${k}','${x.id}')" style="--p:${pc}"><span class="bio-ci">${c.icons[x.id]||'📖'}</span><span class="bio-cn">${esc(x.n)}</span><span class="bio-cb"><i style="width:${pc}%"></i></span><small>${um}/${x.t.length} umiem · ${pc}%</small></button>`}
+function skMap(k,title,extra){const c=SK.cfg[k],L=S.syl[k]||[],by=Object.fromEntries(L.map(x=>[x.id,x]));
+ const head=`<div class="row"><b>${esc(title)}</b><span class="mu" style="font-size:12px">kliknij, żeby otworzyć</span></div>`;
+ if(c.groups)return`<div class="card bio-map">${head}${c.groups.map(([g,ic,ids])=>{const xs=ids.map(i=>by[i]).filter(Boolean);return xs.length?`<div class="bio-g"><div class="bio-gh"><span>${ic}</span>${esc(g)}</div><div class="bio-grid">${xs.map(x=>skTile(k,x)).join('')}</div></div>`:''}).join('')}</div>`;
+ return`<div class="card bio-map">${head}<div class="bio-grid" style="margin-top:10px">${L.map(x=>skTile(k,x)).join('')+(extra||'')}</div></div>`}
 function skBoard(k){const due=skDue(k).slice(0,6),nx=skNext(k);
  const row=o=>`<div class="bio-r" onclick="goTopicList('${o.t.id}')"><span class="bio-dot s${o.t.st}"></span><div><b>${esc(o.t.n)}</b><span class="mu">${esc(skName(o.x))} · ${MS[o.t.st]}${o.ago!=null?' · '+(o.ago==0?'dziś':o.ago+' dni temu'):''}</span></div></div>`;
  return`<div class="card"><b>Do powtórki</b><div class="mu" style="font-size:12px;margin:2px 0 6px">tematy „wymaga powtórki” oraz te, których dawno nie ruszałeś</div>${due.length?due.map(row).join(''):'<div class="mu" style="padding:8px 0">Na razie nic nie czeka na powtórkę</div>'}${nx.length?`<div class="mu" style="font-size:12px;margin:12px 0 2px">Do rozpoczęcia</div>${nx.map(o=>row({...o,ago:null})).join('')}`:''}</div>`}
@@ -52,3 +55,13 @@ SK.cfg.pol.extraIds=['lek'];
   const lekTile=`<button class="bio-c" onclick="skOpen('pol','lek')" style="--p:${tot?Math.round(rd/tot*100):0}"><span class="bio-ci">📚</span><span class="bio-cn">Lektury do matury</span><span class="bio-cb"><i style="width:${tot?Math.round(rd/tot*100):0}%"></i></span><small>przeczytane ${rd}/${tot}</small></button>`;
   return before.map(x=>x.outerHTML).join('')+skHero('pol',tot?`<span><b>${rd}</b>/${tot} lektur</span>`:'')+top.outerHTML+ep.outerHTML+skMap('pol','Działy materiału',lekTile)+`<div class="bio-two">${skBoard('pol')}${cur?cur.outerHTML:''}</div>`}
  catch(e){return h}}}
+
+/* prosta strona przedmiotu (notatka, postęp, „aktualnie się uczę”, lista działów) → hero + mapa + widok działu */
+function skPlain(k,h,o){o=o||{};try{const d=document.createElement('div');d.innerHTML=h;const kids=[...d.children],i=kids.findIndex(x=>x.classList.contains('snote'));if(i<0||!kids[i+1])throw 0;
+  const sn=kids[i],pr=kids[i+1],rest=kids.slice(i+2),before=kids.slice(0,i),secs=rest.filter(c=>c.querySelector&&c.querySelector(':scope>.row[onclick^="xp["]')),cur=rest.find(c=>c.classList.contains('card')&&!secs.includes(c));
+  secs.forEach(c=>{const m=/xp\['([^']+)'\]/.exec(c.querySelector(':scope>.row').getAttribute('onclick'));if(m)c.id='sec_'+m[1]});
+  const names=Object.fromEntries((S.syl[k]||[]).map(x=>[x.id,x.n])),cs=SK.sec[k];
+  if(cs){const el=secs.find(c=>c.id=='sec_'+cs);if(el)return before.map(x=>x.outerHTML).join('')+skNav(k,cs,names)+el.outerHTML;SK.sec[k]=null}
+  return before.map(x=>x.outerHTML).join('')+skHero(k)+`<div class="pol-top">${pr.outerHTML}${sn.outerHTML}</div>`+skMap(k,o.title||'Działy materiału')+(o.mid?o.mid():'')+`<div class="bio-two">${skBoard(k)}${cur?cur.outerHTML:''}</div>`}
+ catch(e){return h}}
+{const g=goTopicList;goTopicList=function(id){const w=NT.subjOf(id);if(w&&SK.cfg[w.k]&&w.k!='pol')SK.sec[w.k]=w.sec.id;return g(id)}}

@@ -1,0 +1,22 @@
+/* my-dashboard — Matematyka: niebieski styl z cyferkami i symbolami, mapa działów i „tablica kredowa” ze wzorami.
+   Tylko wyświetlanie (tematy, statusy, notatki bez zmian). Korzysta ze wspólnego zestawu SK z polski.js. */
+SK.cfg.mat={cls:'mat-theme',kick:'MATURA · MATEMATYKA',title:'Matematyka',hero:'mat',
+ icons:{mats0:'🔢',mats1:'🧮',mats2:'⚖️',mats3:'🔗',mats4:'📈',mats5:'🔁',mats6:'📐',mats7:'🔺',mats8:'🧭',mats9:'🧊',mats10:'🎲',mats11:'📊',mats12:'🎯'},
+ groups:[['Liczby i algebra','➕',['mats0','mats1','mats2','mats3']],['Funkcje i ciągi','📈',['mats4','mats5']],['Geometria','📐',['mats6','mats7','mats8','mats9']],['Kombinatoryka, prawdopodobieństwo, optymalizacja','🎲',['mats10','mats11','mats12']]]};
+(function(){const enc=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+ const tx=(t,sz)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><text x="100" y="${sz*0.78+ (200-sz)/2}" font-size="${sz}" font-family="Georgia,'Times New Roman',serif" font-weight="700" fill="#fff" text-anchor="middle">${t}</text></svg>`;
+ const scat='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" font-family="Georgia,serif" font-weight="700"><text x="20" y="90" font-size="90">π</text><text x="230" y="70" font-size="60">%</text><text x="130" y="200" font-size="80">√</text><text x="290" y="190" font-size="70">Σ</text><text x="30" y="300" font-size="64">7</text><text x="150" y="330" font-size="56">x²</text><text x="300" y="330" font-size="80">∞</text><text x="220" y="140" font-size="40">÷</text></svg>';
+ const st=document.createElement('style');st.textContent=`:root{--mat-pi:${enc(tx('π',150))};--mat-pct:${enc(tx('%',150))};--mat-sqrt:${enc(tx('√x',110))};--mat-sum:${enc(tx('Σ',150))};--mat-scat:${enc(scat)}}`;document.head.appendChild(st)})();
+{const r=render;render=function(){document.body.classList.toggle('mat-theme',sub=='mat'&&(tab=='subj'||tab=='topic'));return r.apply(this,arguments)}}
+/* tablica kredowa: wzory do zapamiętania */
+const MTB={k:0};
+const MTF=[['Algebra',['(a+b)² = a² + 2ab + b²','(a−b)² = a² − 2ab + b²','a² − b² = (a−b)(a+b)','(a+b)³ = a³ + 3a²b + 3ab² + b³','aᵐ · aⁿ = aᵐ⁺ⁿ','aᵐ : aⁿ = aᵐ⁻ⁿ','(aᵐ)ⁿ = aᵐⁿ','a⁻ⁿ = 1/aⁿ','a^(1/n) = ⁿ√a','logₐ(x·y) = logₐx + logₐy','logₐ(x/y) = logₐx − logₐy','logₐxʳ = r·logₐx','logₐb = log_c b / log_c a','p% z a  =  a·p/100']],
+['Funkcje',['liniowa: f(x) = ax + b,  a = (y₂−y₁)/(x₂−x₁)','kwadratowa: f(x) = ax² + bx + c','Δ = b² − 4ac','x₁,₂ = (−b ± √Δ) / 2a','p = −b/2a   q = −Δ/4a','kanoniczna: a(x−p)² + q','iloczynowa: a(x−x₁)(x−x₂)','Viète: x₁+x₂ = −b/a   x₁·x₂ = c/a','Δ>0: dwa pierwiastki, Δ=0: jeden, Δ<0: brak']],
+['Ciągi',['arytmetyczny: aₙ = a₁ + (n−1)·r','Sₙ = (a₁ + aₙ)/2 · n','2aₙ = aₙ₋₁ + aₙ₊₁','geometryczny: aₙ = a₁·qⁿ⁻¹','Sₙ = a₁(1−qⁿ)/(1−q),  q ≠ 1','aₙ² = aₙ₋₁·aₙ₊₁','procent składany: K = K₀·(1+p)ⁿ']],
+['Trygonometria',['sin α = a/c   cos α = b/c   tg α = a/b','sin²α + cos²α = 1','tg α = sin α / cos α','sin(90°−α) = cos α','30°: sin ½, cos √3/2, tg √3/3','45°: sin √2/2, cos √2/2, tg 1','60°: sin √3/2, cos ½, tg √3','tw. sinusów: a/sin α = 2R','tw. cosinusów: c² = a² + b² − 2ab·cos γ']],
+['Geometria',['Pitagoras: a² + b² = c²','trójkąt: P = ½·a·h = ½·ab·sin γ','równoboczny: P = a²√3/4,  h = a√3/2','trapez: P = (a+b)·h/2   romb: P = ½·e·f','koło: P = πr²,  obwód = 2πr','|AB| = √((x₂−x₁)² + (y₂−y₁)²)','środek odcinka: ((x₁+x₂)/2 , (y₁+y₂)/2)','równoległe: a₁ = a₂   prostopadłe: a₁·a₂ = −1','okrąg: (x−a)² + (y−b)² = r²']],
+['Bryły',['prostopadłościan: V = abc,  P = 2(ab+bc+ca)','graniastosłup: V = P_p · H','ostrosłup: V = ⅓ · P_p · H','walec: V = πr²H,  P = 2πr(r+H)','stożek: V = ⅓πr²H,  P = πr(r+l)','kula: V = 4/3·πr³,  P = 4πr²']],
+['Prawdopodobieństwo',['n! = 1·2·…·n','C(n,k) = n! / (k!·(n−k)!)','P(A) = |A| / |Ω|','P(A′) = 1 − P(A)','P(A∪B) = P(A) + P(B) − P(A∩B)','średnia arytmetyczna, mediana, dominanta','odchylenie standardowe: σ = √(średnia kwadratów odchyleń od średniej)']]];
+function matBoard(){const m=MTF[MTB.k];
+ return`<div class="card mat-chalk"><div class="mc-h"><b>Tablica · wzory do zapamiętania</b></div><div class="mc-tabs">${MTF.map((f,i)=>`<button class="${i==MTB.k?'on':''}" onclick="MTB.k=${i};render()">${f[0]}</button>`).join('')}</div><ul class="mc-l">${m[1].map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="mc-f">Wzory podstawowe pod maturę; pełna karta wzorów jest dołączana do arkusza CKE.</div></div>`}
+{const b=subjV;subjV=function(){const h=b();return sub=='mat'?skPlain('mat',h,{title:'Działy materiału',mid:matBoard}):h}}
