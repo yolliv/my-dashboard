@@ -249,3 +249,11 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .subjtabs button.on{background:color-mix(in srgb,hsl(var(--sh) 60% 58%) 24%,transparent);color:var(--tx,inherit);font-weight:600}.subjtabs button.on i{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,hsl(var(--sh) 60% 58%) 30%,transparent)}
 .fsel{border-radius:999px;padding:7px 12px;background:var(--card);border:1px solid var(--line);color:var(--mu);width:auto}
 @media(max-width:860px){.navbar .subjtabs{order:3;flex-basis:100%}.navbar .fsel{margin-left:auto}}
+
+/* grupy przycisków i menu „Dodaj” */
+.wn{gap:0!important}.wn>button{border-radius:0;margin-left:-1px;position:relative}.wn>button:first-child{border-radius:10px 0 0 10px;margin-left:0}.wn>button:nth-child(3){border-radius:0 10px 10px 0}.wn>b{margin-left:12px}
+.ghost{background:none!important;border-color:transparent!important;color:var(--mu)}.ghost:hover{color:var(--tx)}
+.navbar>.pr,.navbar>.f.wn+.pr{margin-left:auto}
+.addm{position:relative;margin-left:auto}.addm summary{list-style:none;cursor:pointer;background:var(--ac);color:#fff;border-radius:10px;padding:7px 14px;font-weight:600;user-select:none}.addm summary::-webkit-details-marker{display:none}.addm summary::after{content:' ▾';opacity:.8}
+.addm>div{position:absolute;right:0;top:calc(100% + 6px);z-index:15;display:flex;flex-direction:column;min-width:140px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.35)}.addm>div button{border:0;background:none;text-align:left;padding:8px 12px;border-radius:8px}.addm>div button:hover{background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.softbtn{margin-bottom:12px;gap:2px}.softbtn button{background:none;border-color:transparent;color:var(--mu);font-size:13px;padding:5px 9px}.softbtn button:hover{color:var(--tx);background:var(--card)}

@@ -203,9 +203,9 @@ function miniCards(){let h='';
 /* ---- pulpit: połączony kalendarz ---- */
 function homeCal(){const ws=addD(wsOf(today()),lfw*7),C=LFC(),W=!!C.wide,F=C.filt||{study:1,me:1,dog:1},on=Object.keys(CAL).filter(k=>F[k]!==0);
  return`<div class="homecal"><div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Tydzień · ${pd(ws).getDate()} ${MON[pd(ws).getMonth()].slice(0,3)} – ${pd(addD(ws,6)).getDate()} ${MON[pd(addD(ws,6)).getMonth()].slice(0,3)}</h3>
- <div class="f"><button onclick="LFC().wide=!LFC().wide;save();render()" title="${W?'Zmniejsz kalendarz':'Powiększ kalendarz na całą szerokość'}">${W?'⤡ Zmniejsz':'⤢ Powiększ'}</button><button onclick="lfw--;render()">←</button><button onclick="lfw=0;render()">Dziś</button><button onclick="lfw++;render()">→</button></div></div>
+ <div class="f"><div class="f wn"><button onclick="lfw--;render()" aria-label="Poprzedni tydzień">←</button><button onclick="lfw=0;render()">Dziś</button><button onclick="lfw++;render()" aria-label="Następny tydzień">→</button></div><button class="ghost" onclick="LFC().wide=!LFC().wide;save();render()" title="${W?'Zmniejsz kalendarz':'Powiększ kalendarz na całą szerokość'}">${W?'⤡':'⤢'}</button></div></div>
  <div class="chips" style="margin-bottom:10px">${Object.entries(CAL).map(([k,v])=>`<button class="fchip ${F[k]===0?'':'on'}" style="--sc:${v.c}" onclick="lfFilt('${k}')"><i></i>${v.n}</button>`).join('')}<span class="sp"></span>
- <button onclick="newEv('${today()}')">+ Nauka</button><button onclick="lfOpen('me','${today()}')">+ Trening</button><button onclick="lfOpen('dog','${today()}')">+ Pies</button></div>
+ <details class="addm"><summary>+ Dodaj</summary><div><button onclick="this.closest('details').open=false;newEv('${today()}')">Nauka</button><button onclick="this.closest('details').open=false;lfOpen('me','${today()}')">Trening</button><button onclick="this.closest('details').open=false;lfOpen('dog','${today()}')">Pies</button></div></details></div>
  ${on.length?lifeGrid(ws,on,{mono:true,cal:'me',hh:36,trips:true}):'<div class="mu">Włącz przynajmniej jeden kalendarz.</div>'}</div>`}
 function lfFilt(k){const C=LFC();C.filt=C.filt||{study:1,me:1,dog:1};C.filt[k]=C.filt[k]===0?1:0;save();render()}
 
