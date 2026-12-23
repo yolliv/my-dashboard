@@ -65,6 +65,7 @@ function bioBoard(){const due=bioDue().slice(0,6),nx=bioNext();
   rest.forEach(c=>{const r=c.querySelector(':scope>.row[onclick^="xp["]');if(r){const m=/xp\['([^']+)'\]/.exec(r.getAttribute('onclick'));if(m)c.id='sec_'+m[1]}});
   if(BIOD.sec){const x=(S.syl.bio||[]).find(y=>y.id==BIOD.sec),el=rest.find(c=>c.id=='sec_'+BIOD.sec);
    if(x&&el){const pc=prog(x.t),um=x.t.filter(t=>t.st==4).length;
-    return before.map(y=>y.outerHTML).join('')+`<div class="bio-sech"><button onclick="bioClose()">← Wszystkie działy</button><div><b>${esc(x.n)}</b><div class="mu" style="font-size:12px">${um}/${x.t.length} opanowanych · ${pc}%</div></div></div>`+el.outerHTML}BIOD.sec=null}
+    const L=S.syl.bio||[],k=L.indexOf(x),pv=L[k-1],nx=L[k+1],ar=(o,c,t)=>o?`<button class="wn-b" title="${esc(o.n)}" onclick="bioOpen('${o.id}')">${t}</button>`:`<button class="wn-b" disabled>${t}</button>`;
+    return before.map(y=>y.outerHTML).join('')+`<div class="bio-sech"><button onclick="bioClose()">← Wszystkie działy</button><span class="bio-nav">${ar(pv,0,'‹')}<small class="mu">${k+1}/${L.length}</small>${ar(nx,0,'›')}</span></div>`+el.outerHTML}BIOD.sec=null}
   return before.map(x=>x.outerHTML).join('')+bioHero()+`<div class="pol-top">${pr.outerHTML}${sn.outerHTML}</div>`+bioMap()+bioBoard()}
  catch(e){return h}}}
