@@ -240,3 +240,12 @@ table.sum{min-width:540px}table.sum td,table.sum th{white-space:nowrap}table.sum
 .ep-dz>div{display:grid;grid-template-columns:1fr 1.4fr 1.6fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.ep-dz em{color:var(--mu);font-style:normal}
 @media(max-width:700px){.ep-dz>div{grid-template-columns:1fr}}
 .pol-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start}.pol-top .card{margin:0}.pol-top .snote textarea{min-height:44px}.ep-wrap{margin-bottom:14px}@media(max-width:700px){.pol-top{grid-template-columns:1fr}}
+/* nawigacja przedmiotów (nawigacja.js) */
+.navbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.subjtabs{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.subjtabs::-webkit-scrollbar{display:none}
+.subjtabs button{border:0;background:none;color:var(--mu);padding:7px 11px;border-radius:999px;white-space:nowrap;display:flex;gap:7px;align-items:center;flex:none}
+.subjtabs button i{width:8px;height:8px;border-radius:50%;background:hsl(var(--sh) 55% 62%);opacity:.75}
+.subjtabs button.on{background:color-mix(in srgb,hsl(var(--sh) 60% 58%) 24%,transparent);color:var(--tx,inherit);font-weight:600}.subjtabs button.on i{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,hsl(var(--sh) 60% 58%) 30%,transparent)}
+.fsel{border-radius:999px;padding:7px 12px;background:var(--card);border:1px solid var(--line);color:var(--mu);width:auto}
+@media(max-width:860px){.navbar .subjtabs{order:3;flex-basis:100%}.navbar .fsel{margin-left:auto}}

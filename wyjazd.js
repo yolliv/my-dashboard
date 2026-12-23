@@ -184,7 +184,7 @@ function tripV(){const D=TRIP.G(),t=TRIP.cur();
  const ntC=`<div class="card tcard ta-nt"><div class="row"><b>Notatki</b></div><textarea rows="5" placeholder="Adresy, kontakty, pomysły, rzeczy do załatwienia…" oninput="tripNotes(this)" style="width:100%;resize:vertical;margin-top:8px">${esc(t.notes||'')}</textarea></div>`;
  return`${chips}${evC}<div style="height:14px"></div>${hero}<div class="wcols"><div class="wcol">${wxCard(t)}${bkC}${plC}${bdC}${ntC}</div><div class="wcol">${pkC}</div></div>`}
 views.trip=()=>tripV();
-TABS.push(['trip','Wyjazdy i wydarzenia','✈']);
+TABS.push(['trip','Wydarzenia','✈']);
 
 if(document.head){const st=document.createElement('style');st.textContent=`
 .trb{display:block;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:600;line-height:1.5;padding:0 6px;border-radius:6px;color:#fff;background:color-mix(in srgb,var(--ac) 70%,transparent);cursor:pointer}.lgh .trb{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
