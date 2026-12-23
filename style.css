@@ -322,3 +322,4 @@ body.pol-theme .ep-tr:not(.ep-th):hover{background:rgba(214,170,100,.14)}
 body.pol-theme .ep-card,body.pol-theme .ep-a{font-family:Georgia,'Palatino Linotype',serif;background-color:rgba(214,170,100,.1)}
 body.pol-theme .ep-hero{filter:sepia(.4) saturate(.8);font-family:Georgia,'Palatino Linotype',serif;border:1px solid rgba(255,236,190,.4);box-shadow:inset 0 0 0 4px rgba(0,0,0,.12),inset 0 0 0 5px rgba(255,236,190,.4)}
 body.pol-theme .ep-page h1,body.pol-theme .ep-page h3{font-family:Georgia,'Palatino Linotype',serif}
+body.bio-theme header.top,body.pol-theme header.top{z-index:50}
