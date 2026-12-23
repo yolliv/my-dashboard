@@ -377,3 +377,19 @@ body.che-theme header.top{z-index:50}
 .che-cf{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ac);word-break:break-word}
 .che-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--mu)}.che-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:hsl(var(--h) 55% 45%)}
 @media(max-width:760px){.sk-hero.che .a-b1{display:none}}
+/* ---- angielski ---- */
+body.ang-theme{--ac:#e5484d;--bg:#111a30;--card:#18233f;--line:#293a60;--mu:#93a2c4}
+:root[data-theme=light] body.ang-theme{--ac:#c0272d;--bg:#e8ecf6;--card:#f4f6fb;--line:#cdd5e8;--mu:#5d6c8e}
+body.ang-theme::before,body.ang-theme::after{content:"";position:fixed;pointer-events:none;z-index:0;background-repeat:no-repeat;background-size:contain;opacity:.05}
+body.ang-theme::before{right:-30px;bottom:-30px;width:420px;height:420px;background-image:var(--ang-globe)}
+body.ang-theme::after{left:-40px;top:140px;width:200px;height:200px;background-image:var(--ang-bub);opacity:.045}
+:root[data-theme=light] body.ang-theme::before,:root[data-theme=light] body.ang-theme::after{filter:invert(1);opacity:.07}
+body.ang-theme main,body.ang-theme header.top{position:relative;z-index:1}
+body.ang-theme header.top{z-index:50}
+.sk-hero.ang{background:linear-gradient(120deg,#0e1f4d,#24427f 50%,#b3262e)}
+.sk-hero.ang .a-b1{background-image:var(--ang-tower);opacity:.3;right:178px;bottom:-26px;width:170px;height:170px}
+.sk-hero.ang .a-b2{background-image:var(--ang-bub);opacity:.34;right:20px;top:-22px;width:130px;height:130px;transform:rotate(-6deg)}
+.sk-hero.ang .a-b3{background-image:var(--ang-aa);opacity:.3;right:96px;top:12px;width:90px;height:90px}
+.sk-hero.ang .a-b4{background-image:var(--ang-book);opacity:.22;right:-12px;bottom:-14px;width:110px;height:110px;transform:rotate(-8deg)}
+.ang-ex dl{margin:6px 0 0}.ang-ex dt{font-weight:700;font-size:13px;margin-top:8px;color:var(--ac)}.ang-ex dd{margin:2px 0 0;font-size:13.5px;line-height:1.5}
+@media(max-width:760px){.sk-hero.ang .a-b1{display:none}}
