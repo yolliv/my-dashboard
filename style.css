@@ -290,3 +290,4 @@ body.bio-theme main,body.bio-theme header.top{position:relative;z-index:1}
 .bp-r b{color:var(--ac);font-size:12px;margin-right:4px;white-space:nowrap}
 .bp-r:has(input:checked) span{color:var(--mu);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mu) 50%,transparent)}
 .bio-cke table td{padding:5px 0;vertical-align:top;font-size:14px}
+.bio-sech{display:flex;gap:12px;align-items:center;margin:4px 0 12px}

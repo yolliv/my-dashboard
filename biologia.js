@@ -41,7 +41,10 @@ function bioPractice(){const o=BIOS.q[BIOS.i],C=BIOC(),td=today();
  const t=o.t;return`<div class="mu" style="font-size:12px">Karta ${BIOS.i+1} z ${BIOS.q.length} · ${esc(bioName(o.x))}</div><div class="bio-q">Wyjaśnij z pamięci:<br><b>${esc(t.n)}</b><div class="mu" style="font-size:13px;margin-top:4px">punktów zakresu: ${(t.z||[]).length}</div></div>
  ${BIOS.sh?`<ul class="bio-a">${(t.z||[]).map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="f"><button class="pr" onclick="bioRate(1)">✓ Umiem</button><button onclick="bioRate(0)">↻ Jeszcze raz</button><button class="ghost" onclick="NT.open('${t.id}')">📝 Notatki</button></div>`:`<div class="f"><button class="pr" onclick="BIOS.sh=1;render()">Pokaż zakres</button><button class="ghost" onclick="BIOS.on=0;render()">Zakończ</button></div>`}${stat}`}
 /* ---- widok ---- */
-function bioOpen(id){xp[id]=true;render();setTimeout(()=>{const e=document.getElementById('sec_'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+const BIOD={sec:null};
+function bioOpen(id){xp[id]=true;BIOD.sec=id;render();scrollTo(0,0)}
+function bioClose(){BIOD.sec=null;render();scrollTo(0,0)}
+{const g=goTopicList;goTopicList=function(id){if(sub!='bio'){const w=NT.subjOf(id);if(w&&w.k=='bio')BIOD.sec=w.sec.id}else{const w=NT.subjOf(id);if(w)BIOD.sec=w.sec.id}return g(id)}}
 function bioHero(){const all=bioAll(),n=all.length,um=all.filter(o=>o.t.st==4).length,wt=all.filter(o=>o.t.st>=1&&o.t.st<4).length,due=bioDue().length,pc=n?Math.round(all.reduce((a,o)=>a+(MW[o.t.st]||0),0)/n*100):0;
  const ex=(S.exams||[]).filter(e=>e.subj=='bio'&&e.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0],dl=ex?Math.max(0,Math.round((pd(ex.date)-pd(today()))/864e5)):null,left=n-um;
  const pace=dl!=null&&left?Math.ceil(left/Math.max(1,dl/7)):null;
@@ -60,5 +63,8 @@ function bioBoard(){const due=bioDue().slice(0,6),nx=bioNext();
  try{const d=document.createElement('div');d.innerHTML=h;const kids=[...d.children],i=kids.findIndex(k=>k.classList.contains('snote'));if(i<0||!kids[i+1])throw 0;
   const before=kids.slice(0,i),sn=kids[i],pr=kids[i+1],rest=kids.slice(i+2);
   rest.forEach(c=>{const r=c.querySelector(':scope>.row[onclick^="xp["]');if(r){const m=/xp\['([^']+)'\]/.exec(r.getAttribute('onclick'));if(m)c.id='sec_'+m[1]}});
-  return before.map(x=>x.outerHTML).join('')+bioHero()+`<div class="pol-top">${pr.outerHTML}${sn.outerHTML}</div>`+bioMap()+bioBoard()+rest.map(x=>x.outerHTML).join('')}
+  if(BIOD.sec){const x=(S.syl.bio||[]).find(y=>y.id==BIOD.sec),el=rest.find(c=>c.id=='sec_'+BIOD.sec);
+   if(x&&el){const pc=prog(x.t),um=x.t.filter(t=>t.st==4).length;
+    return before.map(y=>y.outerHTML).join('')+`<div class="bio-sech"><button onclick="bioClose()">← Wszystkie działy</button><div><b>${esc(x.n)}</b><div class="mu" style="font-size:12px">${um}/${x.t.length} opanowanych · ${pc}%</div></div></div>`+el.outerHTML}BIOD.sec=null}
+  return before.map(x=>x.outerHTML).join('')+bioHero()+`<div class="pol-top">${pr.outerHTML}${sn.outerHTML}</div>`+bioMap()+bioBoard()}
  catch(e){return h}}}
