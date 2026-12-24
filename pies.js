@@ -16,7 +16,7 @@ function dogAge(b){if(!b)return'';const n=new Date(),x=pd(b);if(x>n)return'';let
  const pl=k=>k==1?'rok':(k%10>=2&&k%10<=4&&!(k%100>=12&&k%100<=14))?'lata':'lat';
  if(!y&&!m)return Math.max(1,Math.floor((n-x)/864e5))+' dni';return[y?y+' '+pl(y):'',m?m+' mies.':''].filter(Boolean).join(' ')}
 function dogCard(){const D=DOG.d(),im=DIMG().src,W=[...D.weights].sort((a,b)=>a.d<b.d?-1:1),last=W[W.length-1],age=dogAge(D.birth);
- return`<div class="card dogid" onclick="dogProf()" title="Edytuj profil"><div class="dpic">${im?`<img src="${im}" alt="">`:'<span>🐾</span>'}</div><div class="dinfo"><div class="tl">Dowód psa</div><div class="dn">${D.name?esc(D.name):'Bez imienia'}</div><div>Wiek: <b>${age||'—'}</b></div>${D.birth?`<div class="mu">ur. ${D.birth.split('-').reverse().join('.')}</div>`:''}${last?`<div class="mu">Waga: ${String(last.kg).replace('.',',')} kg</div>`:''}</div></div>`}
+ return`<div class="card dogid" onclick="dogProf()" title="Edytuj profil"><div class="dpic">${im?`<img src="${im}" alt="">`:'<span>🐾</span>'}</div><div class="dinfo"><div class="dn">${D.name?esc(D.name):'Bez imienia'}</div><div>Wiek: <b>${age||'—'}</b></div>${D.birth?`<div class="mu">ur. ${D.birth.split('-').reverse().join('.')}</div>`:''}${last?`<div class="mu">Waga: ${String(last.kg).replace('.',',')} kg</div>`:''}</div></div>`}
 const addY=d=>{const x=pd(d);x.setFullYear(x.getFullYear()+1);return ymd(x)};
 
 function dogV(){const D=DOG.d(),seg=[['plan','Plan i treningi'],['hl','Zdrowie i waga']].map(([k,n])=>`<button class="${dseg==k?'on':''}" onclick="dseg='${k}';render()">${n}</button>`).join('');
