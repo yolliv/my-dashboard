@@ -96,6 +96,10 @@ function bkDel(id){if(!confirm('Usunąć tę rezerwację?'))return;const t=TRIP.
 function bkOk(id){const b=TRIP.cur().book.find(x=>x.id==id);b.ok=b.ok?0:1;save();render()}
 
 /* ---- pakowanie ---- */
+let PKF=false;
+function pkFull(){PKF=!PKF;document.body.style.overflow=PKF?'hidden':'';render()}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&PKF&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))pkFull()});
+function pkAddG(el){const n=el.value.trim(),g=el.dataset.g;if(!n)return;TRIP.cur().pack.push({id:uid(),g,n,ok:0});save();render();const e=[...document.querySelectorAll('.pkq input')].find(x=>x.dataset.g==g);if(e)e.focus()}
 function pkAdd(){const t=TRIP.cur(),n=gv('pk_n').trim();if(!n)return;t.pack.push({id:uid(),g:gv('pk_g').trim()||'Inne',n,ok:0});save();render();const e=document.getElementById('pk_n');if(e)e.focus()}
 function pkTog(id){const p=TRIP.cur().pack.find(x=>x.id==id);p.ok=p.ok?0:1;save();render()}
 function pkRen(id,el){const p=TRIP.cur().pack.find(x=>x.id==id),v=el.value.trim();if(!p)return;if(!v){el.value=p.n;toast('Nazwa nie może być pusta — aby usunąć pozycję, użyj ✕');return}p.n=v;el.defaultValue=v;save()}
@@ -162,10 +166,10 @@ function tripV(){const D=TRIP.G(),t=TRIP.cur();
  /* pakowanie */
  const g={};t.pack.forEach(p=>(g[p.g]=g[p.g]||[]).push(p));const done=t.pack.filter(p=>p.ok).length,pct=t.pack.length?Math.round(done/t.pack.length*100):0;
  const cats=[...new Set([...Object.keys(PACK0),...Object.keys(g)])];
- const pkC=`<div class="card tcard ta-pk"><div class="row"><b>Pakowanie</b><span class="mu">${done} / ${t.pack.length}${t.pack.length?` · ${pct}%`:''}</span></div>
+ const pkC=`<div class="card tcard ta-pk${PKF?' full':''}"><div class="row"><b>Pakowanie</b><span class="mu">${done} / ${t.pack.length}${t.pack.length?` · ${pct}%`:''}</span><button class="pkfs" onclick="pkFull()" title="${PKF?'Zamknij pełny ekran':'Pełny ekran'}">${PKF?'✕ Zamknij':'⛶ Pełny ekran'}</button></div>
   ${t.pack.length?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}
   <div class="f pkadd"><input type="text" id="pk_n" placeholder="Co zabrać?" onkeydown="if(event.key=='Enter')pkAdd()"><select id="pk_g">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="pr" onclick="pkAdd()">Dodaj</button></div>
-  ${t.pack.length?Object.entries(g).map(([k,L])=>`<div class="pkg"><div class="pkh">${esc(k)} <span class="mu">${L.filter(p=>p.ok).length}/${L.length}</span></div>${L.map(p=>`<div class="pki ${p.ok?'ok':''}"><label class="chk"><input type="checkbox" ${p.ok?'checked':''} onchange="pkTog('${p.id}')"><input type="text" class="pkin" value="${esc(p.n)}" title="Kliknij, aby edytować" onchange="pkRen('${p.id}',this)" onkeydown="if(event.key=='Enter')this.blur();else if(event.key=='Escape'){this.value=this.defaultValue;this.blur()}"></label><button class="x2" onclick="pkDel('${p.id}')" title="Usuń">✕</button></div>`).join('')}</div>`).join(''):'<div class="mu" style="margin:10px 0">Lista jest pusta.</div>'}
+  ${t.pack.length?`<div class="pkgrid">${Object.entries(g).map(([k,L])=>`<div class="pkg"><div class="pkh">${esc(k)} <span class="mu">${L.filter(p=>p.ok).length}/${L.length}</span></div>${L.map(p=>`<div class="pki ${p.ok?'ok':''}"><label class="chk"><input type="checkbox" ${p.ok?'checked':''} onchange="pkTog('${p.id}')"><input type="text" class="pkin" value="${esc(p.n)}" title="Kliknij, aby edytować" onchange="pkRen('${p.id}',this)" onkeydown="if(event.key=='Enter')this.blur();else if(event.key=='Escape'){this.value=this.defaultValue;this.blur()}"></label><button class="x2" onclick="pkDel('${p.id}')" title="Usuń">✕</button></div>`).join('')}${PKF?`<div class="pkq"><input type="text" placeholder="+ dodaj do: ${esc(k)}" data-g="${esc(k)}" onkeydown="if(event.key=='Enter')pkAddG(this)"><button class="pr" onclick="pkAddG(this.previousElementSibling)">+</button></div>`:''}</div>`).join('')}</div>`:'<div class="mu" style="margin:10px 0">Lista jest pusta.</div>'}
   <div class="f" style="margin-top:12px"><button onclick="pkSeed()">Dodaj listę startową</button>${done?'<button onclick="pkReset()">Odznacz wszystko</button>':''}</div></div>`;
  /* plan dni */
  let plC;
@@ -204,6 +208,11 @@ button.sm{font-size:12px;padding:4px 12px}
 .trow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}.trow input{width:auto;margin-top:4px}
 .tmain{display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.tmain .mu{font-size:12.5px}.trow.ok .tmain{opacity:.5}.trow.ok .tmain b{text-decoration:line-through}
 .pkadd{gap:8px;margin-bottom:6px}.pkadd input[type=text]{flex:1;min-width:0}.pkadd select{max-width:130px}.ta-pk .pkadd{flex-wrap:wrap}.ta-pk .pkadd input[type=text]{flex:1 1 100%}.ta-pk .pkadd select{flex:1}
+.pkgrid{display:block}.pkq{display:flex;gap:6px;margin-top:6px}.pkq input{flex:1;min-width:0;padding:6px 8px;font-size:13px}.pkq button{padding:4px 12px}.pkfs{margin-left:auto;font-size:13px;padding:6px 10px}.ta-pk .row{align-items:center;gap:10px}
+.ta-pk.full{position:fixed;inset:0;z-index:260;margin:0;border-radius:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left));background:var(--bg);box-sizing:border-box;max-width:none}
+.ta-pk.full .pkgrid{column-count:4;column-gap:18px}.ta-pk.full .pkg{break-inside:avoid;margin-top:0;margin-bottom:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ta-pk.full .pkadd{max-width:560px}.ta-pk.full .pkadd input[type=text]{flex:2 1 220px}
+@media(max-width:1300px){.ta-pk.full .pkgrid{column-count:3}}@media(max-width:900px){.ta-pk.full .pkgrid{column-count:2}}@media(max-width:560px){.ta-pk.full .pkgrid{column-count:1}}
 .pkg{margin-top:12px}.pkh{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin-bottom:2px}
 .pki{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.pki label.chk{flex:1;min-width:0}
 .pki.ok span,.pki.ok .pkin{opacity:.5;text-decoration:line-through}.pkin{flex:1;min-width:0;border:1px solid transparent;background:transparent;color:inherit;font:inherit;padding:2px 6px;border-radius:8px}.pkin:hover{border-color:var(--line)}.pkin:focus{border-color:var(--ac);background:var(--card);outline:none}.x2{border:0;background:none;color:var(--mu);padding:2px 6px;opacity:.5;cursor:pointer}.x2:hover{opacity:1;color:#e5737d}
